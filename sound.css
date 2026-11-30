@@ -115,3 +115,15 @@ body{
 .dock-bottom{border-top-color:#ffffff12;color:#827568}
 .dock-bottom b{color:#b5a18b}
 @media(prefers-reduced-motion:reduce){.screen{animation:none}}
+
+/* Espresso palette + readable light-grey outlines */
+:root{--bg:#0b0908;--panel:#171310;--panel2:#211a15;--line:#514b45;--text:#f1ece5;--muted:#a69a8d;--green:#9ac7a3;--green2:#71977a;--gold:#b89a78}
+body{background:radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),radial-gradient(ellipse at 12% 45%,#241b15 0,transparent 42%),#0b0908}
+.category-card,.mood-card{border:1px solid #77716a;background:linear-gradient(105deg,#211b16,#151512)}
+.category-card:hover,.category-card:focus-visible{border-color:#b4aaa0;outline:none}
+.category-card .arrow{width:42px;height:42px;right:15px;bottom:15px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#a6c6a5;color:#142018;box-shadow:0 0 0 4px #a6c6a512,0 5px 18px #0005}
+.mood-card .arrow{background:#b89a78;color:#1c160f}
+.preset-card{border:1px solid #77716a;background:#171512}
+.preset-card.selected{border:1px solid #c2b8ad;box-shadow:0 0 0 1px #c2b8ad20,0 9px 25px #0005}
+.back-button{min-height:54px;min-width:170px;padding:10px 16px;border:1px solid #77716a;border-radius:14px;background:#211b16;font-size:15px;font-weight:700}
+.back-button span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#b89a78;color:#1d1711;font-size:22px;margin-right:9px}
