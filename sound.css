@@ -165,3 +165,12 @@ body{background:radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),rad
  .category-copy b{font-size:18px}
  .category-copy small{font-size:8px}
 }
+
+/* Responsive category layout: compact mobile portrait stacks; wide screens use two columns.
+   Breakpoint mirrors the dashboard's orientation-aware responsive approach, using available width. */
+.category-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.category-card{width:100%;height:148px!important;min-width:0}
+@media (min-width:520px){
+ .category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .category-card{height:160px!important}
+}
