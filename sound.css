@@ -51,3 +51,67 @@ button{font:inherit;color:inherit}.app-shell{width:min(100%,560px);min-height:10
 .welcome{display:none!important}
 
 .ambient-panel{margin-top:18px}
+
+/* Espresso / walnut palette: restrained brown with forest-green accent */
+:root{
+ --bg:#0b0908;--panel:#171310;--panel2:#211a15;--line:#39312a;
+ --text:#f1ece5;--muted:#a69a8d;--green:#9ac7a3;--green2:#71977a;
+ --gold:#b89a78;
+}
+body{
+ background:
+ radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),
+ radial-gradient(ellipse at 12% 45%,#241b15 0,transparent 42%),
+ #0b0908;
+}
+.topbar{border-bottom-color:#4a403733}
+.brand-symbol{border-color:#8c765e;color:#bda487;box-shadow:0 0 20px #9b80551a}
+.eyebrow{color:#a58b6e}
+.live-dot{background:#9ac7a3;box-shadow:0 0 8px #9ac7a355}
+.ambient-panel{
+ background:linear-gradient(115deg,#211a15 0%,#1a211b 54%,#121713 100%);
+ border-color:#51453880;
+}
+.ambient-glow{background:radial-gradient(circle,#9c79532b 0,#58745a12 48%,transparent 72%)}
+.ambient-name strong{color:#c3a27d}
+.ambient-caption{color:#b0a292}
+.ambient-foot{color:#938373}
+.orb-core{background:radial-gradient(circle at 36% 30%,#e1d0b2,#a98a63 31%,#526b50 69%,#263c2b);box-shadow:0 0 34px #b3916650,0 0 75px #5e805522}
+.orb-ring{border-color:#b89a7855}
+.ring-b{border-color:#9bb59b35}
+.category-card{
+ border:1px solid #3b342d;
+ background:linear-gradient(105deg,#1b1a16,#151512);
+}
+.category-card:hover{border-color:#5b5145}
+.mood-card{background:linear-gradient(105deg,#241d17,#191613)}
+.category-copy small{color:#a6a08b}
+.mood-card .category-copy small{color:#b89a78}
+.arrow{background:#a6c6a5;color:#142018;box-shadow:0 0 0 4px #a6c6a512,0 5px 18px #0005}
+.mood-card .arrow{background:#b89a78;color:#1c160f;box-shadow:0 0 0 4px #b89a7814,0 5px 18px #0005}
+.back-button{border-color:#4a4035;background:linear-gradient(100deg,#241d17,#171a16)}
+.back-button span{background:#b89a78;color:#1d1711}
+.auto-card{border-color:#536c50;background:linear-gradient(100deg,#1c241c,#191713)}
+.auto-icon{background:#a6c6a51a;color:#a6c6a5}
+.preset-card{border-color:#39312a;background:#171512}
+.preset-card.selected{border-color:#9f896d;box-shadow:0 0 0 1px #9f896d20,0 9px 25px #0005}
+.preset-card .preset-meta{background:linear-gradient(0deg,#171512 72%,#171512e8 85%,transparent)}
+.preset-card .check{border-color:#65594b}
+.preset-card.selected .check{background:#b89a78;border-color:#b89a78;color:#1d1711}
+.visual-brown{background:radial-gradient(ellipse at 65% 50%,#98795735,transparent 65%),linear-gradient(145deg,#30251c,#191714)}
+.visual-pink{background:radial-gradient(ellipse at 60% 48%,#887b7130,transparent 68%),linear-gradient(145deg,#28231e,#191714)}
+.visual-road{background:linear-gradient(150deg,#243027,#171a16)}
+.visual-wind{background:linear-gradient(145deg,#252a28,#171a18)}
+.visual-fire{background:radial-gradient(circle at 54% 75%,#9e714033,transparent 52%),linear-gradient(145deg,#30251b,#191714)}
+.visual-water{background:radial-gradient(ellipse at 60% 70%,#547a6940,transparent 65%),linear-gradient(145deg,#1e2b25,#151a17)}
+.visual-cruise{background:radial-gradient(ellipse at 65% 55%,#887c6b2d,transparent 62%),linear-gradient(145deg,#29251f,#191714)}
+.visual-rain{background:linear-gradient(145deg,#263128,#171a16)}
+.player-dock{background:linear-gradient(180deg,#201a15f5,#100e0c 28%);border-top-color:#5a4a383d}
+.track-art{background:linear-gradient(145deg,#66513b,#293a2c);border-color:#8d765b55}
+.play-button{background:#b89a78;color:#1b150f;box-shadow:0 0 20px #b89a7825}
+.play-button.playing{background:#d0b99a}
+.volume-row input{accent-color:#b89a78}
+.volume-row b{color:#e1d4c3}
+.dock-bottom{border-top-color:#ffffff12;color:#827568}
+.dock-bottom b{color:#b5a18b}
+@media(prefers-reduced-motion:reduce){.screen{animation:none}}
