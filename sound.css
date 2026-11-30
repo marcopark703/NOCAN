@@ -174,3 +174,17 @@ body{background:radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),rad
  .category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .category-card{height:160px!important}
 }
+
+.dock-bottom.copyright{
+ justify-content:center;
+ gap:7px;
+ width:100%;
+ text-align:center;
+ color:#8f877e;
+ font-size:10px;
+ letter-spacing:.08em;
+}
+.dock-bottom.copyright a{
+ color:#b7a28d;
+ text-decoration:none;
+}
