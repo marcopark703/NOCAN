@@ -46,3 +46,6 @@ button{font:inherit;color:inherit}.app-shell{width:min(100%,560px);min-height:10
 .volume-row b{font-size:12px;width:38px}
 .dock-bottom{font-size:7px}
 @media(max-width:390px){.category-card{height:148px}.arrow{width:48px;height:48px;font-size:28px}.preset-card{min-height:160px}.app-shell{padding-bottom:205px}}
+
+/* Remove the text-only hero block; let the sound artwork lead the screen */
+.welcome{display:none!important}
