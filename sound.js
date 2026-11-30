@@ -3,105 +3,89 @@
  const screens={home:$('homeScreen'),preset:$('presetScreen')};
  const presets={
   vehicle:[
-   {id:'brown',name:'Deep Brown',sub:'LOW ENGINE / DEEP TONE',tip:'Deep Brown noise · locally generated'},
-   {id:'pink',name:'Soft Pink',sub:'BALANCED / SOFT',tip:'Soft Pink noise · locally generated'},
-   {id:'road',name:'Road Mask',sub:'ROAD / TIRE',tip:'Low and mid-frequency masking texture · prototype'},
-   {id:'wind',name:'Wind Filter',sub:'WIND / AIR',tip:'Filtered airy noise texture · prototype'}
+   {id:'brown',name:'Deep Brown',sub:'LOW ENGINE / DEEP TONE',tip:'Locally generated brown noise'},
+   {id:'pink',name:'Soft Pink',sub:'BALANCED / SOFT',tip:'Locally generated pink noise'},
+   {id:'road',name:'Road Mask',sub:'ROAD / TIRE',tip:'Filtered low and mid-frequency noise'},
+   {id:'wind',name:'Wind Filter',sub:'WIND / AIR',tip:'Filtered airy noise texture'}
   ],
   mood:[
-   {id:'fire',name:'Beach Bonfire',sub:'WAVES / FIRE',tip:'Atmospheric blend prototype · field recordings will be added after listening tests.'},
-   {id:'water',name:'Waterfall',sub:'WATER / AMBIENCE',tip:'Broad water-like noise texture · prototype'},
-   {id:'cruise',name:'Cruise Altitude',sub:'CABIN / AIR',tip:'Steady low cabin-like ambience · prototype'},
-   {id:'rain',name:'Forest Rain',sub:'RAIN / FOREST',tip:'Soft rain-like filtered noise texture · prototype'}
+   {id:'fire',name:'Beach Bonfire',sub:'WAVES / FIRE',tip:'Sound texture prototype — field recording not yet installed'},
+   {id:'water',name:'Waterfall',sub:'WATER / AMBIENCE',tip:'Water-like noise texture prototype'},
+   {id:'cruise',name:'Cruise Altitude',sub:'CABIN / AIR',tip:'Steady cabin-like ambience prototype'},
+   {id:'rain',name:'Forest Rain',sub:'RAIN / FOREST',tip:'Rain-like filtered noise prototype'}
   ]
  };
- let category='vehicle',selected='brown',playing=false,auto=false;
- let ctx=null,master=null,activeNodes=[],buffers={};
+ let category='vehicle',selected='brown',playing=false,auto=false,ctx=null,master=null,nodes=[],buffers={};
  const volume=$('volume');
- function makeNoiseBuffer(kind){
-  if(buffers[kind]) return buffers[kind];
-  const sr=44100,len=sr*12,buf=ctx.createBuffer(1,len,sr),d=buf.getChannelData(0);
-  let last=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+ function status(s){$('engineState').textContent=s}
+ function noiseBuffer(kind){
+  if(buffers[kind])return buffers[kind];
+  const sr=44100,len=sr*5,buf=ctx.createBuffer(1,len,sr),d=buf.getChannelData(0);
+  let last=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,sum=0;
   for(let i=0;i<len;i++){
-   const white=Math.random()*2-1;
-   if(kind==='brown'){
-    last=(last+0.018*white)/1.018;
-    d[i]=last*3.5;
-   }else{
-    b0=.99886*b0+white*.0555179;
-    b1=.99332*b1+white*.0750759;
-    b2=.96900*b2+white*.1538520;
-    b3=.86650*b3+white*.3104856;
-    b4=.55000*b4+white*.5329522;
-    b5=-.7616*b5-white*.0168980;
-    d[i]=(b0+b1+b2+b3+b4+b5+b6+white*.5362)*.11;
-    b6=white*.115926;
-   }
+   const w=Math.random()*2-1;
+   if(kind==='brown'){last=(last+.025*w)/1.025;d[i]=last}
+   else{b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+   sum+=d[i]*d[i]
   }
-  let peak=0;for(let i=0;i<len;i++)peak=Math.max(peak,Math.abs(d[i]));
-  const target=kind==='brown'?.72:.58;for(let i=0;i<len;i++)d[i]=d[i]/(peak||1)*target;
-  buffers[kind]=buf;return buf;
+  const scale=(kind==='brown'?.20:.16)/(Math.sqrt(sum/len)||1);
+  for(let i=0;i<len;i++)d[i]=Math.max(-.85,Math.min(.85,d[i]*scale));
+  return buffers[kind]=buf
  }
- function stopSound(){
-  activeNodes.forEach(n=>{try{n.stop?.()}catch(e){} try{n.disconnect()}catch(e){}});
-  activeNodes=[];playing=false;updatePlayer();
+ function stop(){
+  nodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}try{n.disconnect()}catch(e){}});
+  nodes=[];if(master){try{master.disconnect()}catch(e){}master=null}
+  playing=false;update()
  }
- function addNoise(kind,volumeValue,filterType,frequency,q=0.7){
-  const src=ctx.createBufferSource();src.buffer=makeNoiseBuffer(kind);src.loop=true;
-  let node=src;
-  if(filterType){const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=frequency;f.Q.value=q;node.connect(f);node=f;activeNodes.push(f);}
-  const g=ctx.createGain();g.gain.value=volumeValue;node.connect(g);g.connect(master);
-  src.start();activeNodes.push(src,g);
+ function addNoise(kind,level,type,freq,q=.7){
+  const src=ctx.createBufferSource();src.buffer=noiseBuffer(kind);src.loop=true;let n=src;nodes.push(src);
+  if(type){const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;n.connect(f);n=f;nodes.push(f)}
+  const g=ctx.createGain();g.gain.value=level;n.connect(g);g.connect(master);nodes.push(g);src.start()
  }
- function startSound(){
+ async function play(){
   const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC){$('engineState').textContent='AUDIO NOT SUPPORTED';return;}
-  if(!ctx)ctx=new AC();
-  ctx.resume().then(()=>{
-   stopSound();
-   master=ctx.createGain();master.gain.value=(Number(volume.value)/100)*0.42;master.connect(ctx.destination);
+  if(!AC){status('AUDIO UNSUPPORTED');return}
+  try{
+   if(!ctx)ctx=new AC({latencyHint:'interactive'});
+   if(ctx.state!=='running')await ctx.resume();
+   if(ctx.state!=='running'){status('AUDIO BLOCKED · TAP AGAIN');return}
+   stop();master=ctx.createGain();master.gain.value=(+volume.value/100)*.8;master.connect(ctx.destination);
    switch(selected){
-    case 'brown': addNoise('brown',.75,'lowpass',850);break;
-    case 'pink': addNoise('pink',.68,null,0);break;
-    case 'road': addNoise('brown',.58,'lowpass',430);addNoise('pink',.18,'bandpass',520,0.5);break;
-    case 'wind': addNoise('pink',.46,'highpass',520);addNoise('pink',.14,'lowpass',1800);break;
-    case 'fire': addNoise('brown',.24,'lowpass',260);addNoise('pink',.22,'bandpass',1450,.35);addNoise('pink',.07,'highpass',3200);break;
-    case 'water': addNoise('pink',.42,'bandpass',1250,.25);addNoise('brown',.22,'lowpass',380);break;
-    case 'cruise': addNoise('brown',.56,'lowpass',560);addNoise('pink',.10,'lowpass',1250);break;
-    case 'rain': addNoise('pink',.34,'highpass',850);addNoise('pink',.17,'lowpass',2400);addNoise('brown',.10,'lowpass',300);break;
+    case'brown':addNoise('brown',.9,'lowpass',1100);break;
+    case'pink':addNoise('pink',.85,null,0);break;
+    case'road':addNoise('brown',.72,'lowpass',520);addNoise('pink',.28,'bandpass',700,.55);break;
+    case'wind':addNoise('pink',.66,'highpass',420);addNoise('pink',.18,'lowpass',1900);break;
+    case'fire':addNoise('brown',.34,'lowpass',300);addNoise('pink',.3,'bandpass',1300,.35);addNoise('pink',.12,'highpass',3000);break;
+    case'water':addNoise('pink',.55,'bandpass',1150,.25);addNoise('brown',.3,'lowpass',420);break;
+    case'cruise':addNoise('brown',.72,'lowpass',650);addNoise('pink',.16,'lowpass',1400);break;
+    case'rain':addNoise('pink',.48,'highpass',700);addNoise('pink',.25,'lowpass',2600);addNoise('brown',.12,'lowpass',330);break
    }
-   playing=true;updatePlayer();
-  }).catch(()=>{$('engineState').textContent='TAP TO ENABLE AUDIO';});
+   playing=true;update();status('PLAYING · '+ctx.state.toUpperCase())
+  }catch(e){stop();status('AUDIO ERROR · '+(e.name||'CHECK BROWSER'));console.error(e)}
  }
- function updatePlayer(){
-  const all=[...presets.vehicle,...presets.mood],p=all.find(x=>x.id===selected);
+ function update(){
+  const p=[...presets.vehicle,...presets.mood].find(x=>x.id===selected);
   $('playerName').textContent=p.name;$('playerCategory').textContent=category==='vehicle'?'VEHICLE MASKING':'SOUND ATMOSPHERE';
   $('playButton').classList.toggle('playing',playing);$('playButton').querySelector('.play-icon').textContent=playing?'Ⅱ':'▶';
-  $('engineState').textContent=playing?'PLAYING':'STANDBY';
-  $('presetTip').textContent=p.tip;
+  $('presetTip').textContent=p.tip
  }
- function openCategory(key){
-  category=key;screens.home.classList.remove('active');screens.preset.classList.add('active');
-  const vehicle=key==='vehicle';
-  $('presetEyebrow').textContent=vehicle?'01 / VEHICLE MASKING':'02 / SOUND ATMOSPHERE';
-  $('presetTitle').textContent=vehicle?'차량 소음 완화':'감성 사운드';
-  $('presetDescription').textContent='';
-  $('autoCard').style.display=vehicle?'flex':'none';
-  renderPresets();
+ function openCategory(k){
+  category=k;screens.home.classList.remove('active');screens.preset.classList.add('active');
+  const v=k==='vehicle';$('presetEyebrow').textContent=v?'01 / VEHICLE MASKING':'02 / SOUND ATMOSPHERE';$('presetTitle').textContent=v?'차량 소음 완화':'감성 사운드';$('presetDescription').textContent='';$('autoCard').style.display=v?'flex':'none';render();update()
  }
- function renderPresets(){
+ function render(){
   $('presetGrid').innerHTML='';
   presets[category].forEach((p,i)=>{
    const b=document.createElement('button');b.className='preset-card'+(p.id===selected?' selected':'');b.type='button';
    b.innerHTML='<span class="number">0'+(i+1)+'</span><span class="check">✓</span><span class="preset-visual visual-'+p.id+'"></span><span class="preset-meta"><b>'+p.name+'</b><small>'+p.sub+'</small></span>';
-   b.addEventListener('click',()=>{const wasPlaying=playing;if(playing)stopSound();selected=p.id;updatePlayer();renderPresets();if(wasPlaying)startSound();});$('presetGrid').appendChild(b);
-  });
+   b.addEventListener('click',async()=>{const restart=playing;if(playing)stop();selected=p.id;update();render();if(restart)await play()});$('presetGrid').appendChild(b)
+  })
  }
  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openCategory(b.dataset.open)));
- $('backHome').addEventListener('click',()=>{screens.preset.classList.remove('active');screens.home.classList.add('active');});
- $('autoToggle').addEventListener('click',()=>{auto=!auto;$('autoToggle').classList.toggle('on',auto);$('autoToggle').setAttribute('aria-pressed',String(auto));$('engineState').textContent=auto?'AUTO READY':(playing?'PLAYING':'STANDBY');});
- $('playButton').addEventListener('click',()=>{if(playing)stopSound();else startSound();});
- volume.addEventListener('input',e=>{const v=Number(e.target.value);$('volumeValue').textContent=v+'%';if(master&&ctx)master.gain.setTargetAtTime(v/100*.42,ctx.currentTime,.08);});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stopSound();});
- updatePlayer();
+ $('backHome').addEventListener('click',()=>{screens.preset.classList.remove('active');screens.home.classList.add('active')});
+ $('autoToggle').addEventListener('click',()=>{auto=!auto;$('autoToggle').classList.toggle('on',auto);$('autoToggle').setAttribute('aria-pressed',String(auto));status(auto?'AUTO NOT CONNECTED':(playing?'PLAYING':'STANDBY'))});
+ $('playButton').addEventListener('click',()=>playing?stop():play());
+ volume.addEventListener('input',e=>{const v=+e.target.value;$('volumeValue').textContent=v+'%';if(master&&ctx)master.gain.setTargetAtTime(v/100*.8,ctx.currentTime,.06)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+ update();status('STANDBY')
 })();
