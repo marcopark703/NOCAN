@@ -3,16 +3,16 @@
  const screens={home:$('homeScreen'),preset:$('presetScreen')};
  const presets={
   vehicle:[
-   {id:'brown',name:'Deep Brown',sub:'엔진 저음 · 묵직하고 안정적인',tag:'LOW / ENGINE',tip:'낮은 엔진음이 거슬릴 때 낮은 음량부터 비교해 보세요.'},
-   {id:'pink',name:'Soft Pink',sub:'균형형 · 부드러운 배경음',tag:'BALANCED / NOISE',tip:'특정 대역보다 전체적인 배경음을 원할 때 선택하세요.'},
-   {id:'road',name:'Road Mask',sub:'노면음 · 지속적인 주행 소음',tag:'ROAD / TIRE',tip:'노면 소음에 대한 마스킹 효과는 도로와 타이어에 따라 달라집니다.'},
-   {id:'wind',name:'Wind Filter',sub:'풍절음 · 가벼운 공기 흐름',tag:'WIND / AIR',tip:'풍절음 대응용으로 설계할 후보 프리셋입니다.'}
+   {id:'brown',name:'Deep Brown',sub:'LOW ENGINE / DEEP TONE',tag:'LOW / ENGINE',tip:'낮은 엔진음이 거슬릴 때 낮은 음량부터 비교해 보세요.'},
+   {id:'pink',name:'Soft Pink',sub:'BALANCED / SOFT',tag:'BALANCED / NOISE',tip:'특정 대역보다 전체적인 배경음을 원할 때 선택하세요.'},
+   {id:'road',name:'Road Mask',sub:'ROAD / TIRE',tag:'ROAD / TIRE',tip:'노면 소음에 대한 마스킹 효과는 도로와 타이어에 따라 달라집니다.'},
+   {id:'wind',name:'Wind Filter',sub:'WIND / AIR',tag:'WIND / AIR',tip:'풍절음 대응용으로 설계할 후보 프리셋입니다.'}
   ],
   mood:[
-   {id:'fire',name:'Beach Bonfire',sub:'해변의 모닥불',tag:'WAVES / FIRE',tip:'파도와 장작 소리를 조합한 따뜻한 밤의 분위기입니다.'},
-   {id:'water',name:'Waterfall',sub:'폭포 아래 명상',tag:'WATER / DEEP',tip:'넓게 퍼지는 물소리와 낮은 배경음을 조합하는 콘셉트입니다.'},
-   {id:'cruise',name:'Cruise Altitude',sub:'구름 위 항속',tag:'CABIN / AIR',tip:'항속 중인 비행기 객실처럼 일정하고 차분한 분위기입니다.'},
-   {id:'rain',name:'Forest Rain',sub:'숲속의 비',tag:'RAIN / FOREST',tip:'빗소리와 잎사귀에 떨어지는 작은 물방울을 조합합니다.'}
+   {id:'fire',name:'Beach Bonfire',sub:'WAVES / FIRE',tag:'WAVES / FIRE',tip:'파도와 장작 소리를 조합한 따뜻한 밤의 분위기입니다.'},
+   {id:'water',name:'Waterfall',sub:'WATER / AMBIENCE',tag:'WATER / DEEP',tip:'넓게 퍼지는 물소리와 낮은 배경음을 조합하는 콘셉트입니다.'},
+   {id:'cruise',name:'Cruise Altitude',sub:'CABIN / AIR',tag:'CABIN / AIR',tip:'항속 중인 비행기 객실처럼 일정하고 차분한 분위기입니다.'},
+   {id:'rain',name:'Forest Rain',sub:'RAIN / FOREST',tag:'RAIN / FOREST',tip:'빗소리와 잎사귀에 떨어지는 작은 물방울을 조합합니다.'}
   ]
  };
  let category='vehicle',selected='brown',playing=false,auto=false;
