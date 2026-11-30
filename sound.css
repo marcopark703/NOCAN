@@ -49,3 +49,5 @@ button{font:inherit;color:inherit}.app-shell{width:min(100%,560px);min-height:10
 
 /* Remove the text-only hero block; let the sound artwork lead the screen */
 .welcome{display:none!important}
+
+.ambient-panel{margin-top:18px}
