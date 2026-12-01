@@ -188,3 +188,24 @@ body{background:radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),rad
  color:#b7a28d;
  text-decoration:none;
 }
+
+
+/* Match the OBD2 dashboard's wide-screen container sizing */
+.app-shell{
+  width:min(100%,900px);
+}
+.player-dock{
+  width:min(100%,900px);
+}
+@media (orientation:landscape){
+  .app-shell{
+    max-width:1200px;
+    padding-left:35px;
+    padding-right:35px;
+  }
+  .player-dock{
+    max-width:1200px;
+    padding-left:35px;
+    padding-right:35px;
+  }
+}
