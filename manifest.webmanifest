@@ -1,0 +1,21 @@
+{
+  "name": "NOCAN · Sound Studio",
+  "short_name": "NOCAN",
+  "description": "차량 소음 마스킹과 감성 사운드 스튜디오",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d0e",
+  "theme_color": "#090d0e",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./nocan-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
