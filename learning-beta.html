@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090e16">
+  <title>NOCAN · Learning Beta 0.1 (Archive)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><div><strong>NOCAN</strong><small>VEHICLE ACOUSTIC LAB</small></div></div>
+      <span class="version">ARCHIVE · BETA 0.1</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">DATA COLLECTION FIRST</p>
+      <h1>차량 소음 학습을<br>시작합니다.</h1>
+      <p class="sub">먼저 실내 소음과 주행 데이터를 수집합니다.<br>현재 버전은 ANC 소리를 출력하지 않습니다.</p>
+    </section>
+
+    <section class="panel mic-panel">
+      <div class="section-head"><div><span class="eyebrow">01 / AUDIO INPUT</span><h2>마이크 입력</h2></div><span id="micStatus" class="status"><i></i> 대기 중</span></div>
+      <div class="meter-wrap">
+        <div class="meter-label"><span>실시간 입력 레벨</span><strong id="levelText">0%</strong></div>
+        <div class="meter"><div id="levelBar"></div></div>
+        <canvas id="waveform" width="600" height="110" aria-label="마이크 입력 파형"></canvas>
+      </div>
+      <div class="actions">
+        <button id="micStart" class="primary">마이크 시작</button>
+        <button id="micStop" class="secondary" disabled>중지</button>
+      </div>
+      <p class="hint">마이크 권한은 HTTPS 환경에서 요청됩니다. 운전 중 화면 조작은 하지 마세요.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><span class="eyebrow">02 / VEHICLE DATA</span><h2>차량 데이터</h2></div><span class="status pending"><i></i> OBD 연동 준비 중</span></div>
+      <p class="body-copy">OBD2 블루투스 연결은 다음 단계에서 추가합니다. 현재는 테스트용 수동 입력값을 기록할 수 있습니다.</p>
+      <div class="data-grid">
+        <label>RPM<input id="rpmInput" type="number" min="0" max="8000" step="50" value="900"></label>
+        <label>속도 (km/h)<input id="speedInput" type="number" min="0" max="300" step="1" value="0"></label>
+        <label>엔진 부하 (%)<input id="loadInput" type="number" min="0" max="100" step="1" value="0"></label>
+      </div>
+    </section>
+
+    <section class="panel learn-panel">
+      <div class="section-head"><div><span class="eyebrow">03 / AUTO LEARNING</span><h2>학습 기록</h2></div><span id="recordStatus" class="status"><i></i> 기록 전</span></div>
+      <p class="body-copy">기록을 시작하면 마이크 레벨과 입력한 차량 데이터가 시간 정보와 함께 저장됩니다.</p>
+      <div class="record-summary">
+        <div><small>기록 시간</small><strong id="duration">00:00</strong></div>
+        <div><small>수집 샘플</small><strong id="sampleCount">0</strong></div>
+        <div><small>평균 입력</small><strong id="avgLevel">0%</strong></div>
+      </div>
+      <div class="actions">
+        <button id="recordStart" class="primary" disabled>학습 기록 시작</button>
+        <button id="recordStop" class="secondary" disabled>기록 종료</button>
+      </div>
+      <button id="downloadCsv" class="download" disabled>CSV 데이터 다운로드 <span>↓</span></button>
+    </section>
+
+    <footer>
+      <span>NOCAN / LEARNING BETA ARCHIVE</span>
+      <span>ANC OUTPUT: DISABLED</span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
