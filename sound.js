@@ -17,7 +17,7 @@
  };
  let category='vehicle',selected='brown',playing=false,auto=false,ctx=null,master=null,nodes=[],buffers={};
  const volume=$('volume');
- function status(s){$('engineState').textContent=s}
+ function status(s){const el=$('engineState');if(el)el.textContent=s;}
  function noiseBuffer(kind){
   if(buffers[kind])return buffers[kind];
   const sr=44100,len=sr*5,buf=ctx.createBuffer(1,len,sr),d=buf.getChannelData(0);
@@ -30,6 +30,14 @@
   }
   const scale=(kind==='brown'?.20:.16)/(Math.sqrt(sum/len)||1);
   for(let i=0;i<len;i++)d[i]=Math.max(-.85,Math.min(.85,d[i]*scale));
+  // Crossfade the final 80 ms into the beginning of the buffer to soften the loop seam.
+  const fadeLen=Math.floor(sr*.08),fadeStart=len-fadeLen;
+  for(let i=0;i<fadeLen;i++){
+   const t=i/(fadeLen-1);
+   const tailGain=Math.cos(t*Math.PI/2);
+   const headGain=Math.sin(t*Math.PI/2);
+   d[fadeStart+i]=d[fadeStart+i]*tailGain+d[i]*headGain;
+  }
   return buffers[kind]=buf
  }
  function stop(){
@@ -51,7 +59,7 @@
    if(ctx.state!=='running'){status('AUDIO BLOCKED · TAP AGAIN');return}
    stop();master=ctx.createGain();master.gain.value=(+volume.value/100)*.8;master.connect(ctx.destination);
    switch(selected){
-    case'brown':addNoise('brown',.9,'lowpass',1100);break;
+    case'brown':addNoise('brown',.9,'lowpass',450);break;
     case'pink':addNoise('pink',.85,null,0);break;
     case'road':addNoise('brown',.72,'lowpass',520);addNoise('pink',.28,'bandpass',700,.55);break;
     case'wind':addNoise('pink',.66,'highpass',420);addNoise('pink',.18,'lowpass',1900);break;
@@ -67,7 +75,27 @@
   const p=[...presets.vehicle,...presets.mood].find(x=>x.id===selected);
   $('playerName').textContent=p.name;$('playerCategory').textContent=category==='vehicle'?'VEHICLE MASKING':'SOUND ATMOSPHERE';
   $('playButton').classList.toggle('playing',playing);$('playButton').querySelector('.play-icon').textContent=playing?'Ⅱ':'▶';
-  $('presetTip').textContent=p.tip
+  $('presetTip').textContent=p.tip;
+  updateMediaSession(p);
+ }
+ function updateMediaSession(p){
+  if(!('mediaSession' in navigator))return;
+  try{
+   if('MediaMetadata' in window){
+    navigator.mediaSession.metadata=new MediaMetadata({
+     title:p.name,artist:'NOCAN',album:category==='vehicle'?'Vehicle Masking':'Sound Atmosphere'
+    });
+   }
+   navigator.mediaSession.playbackState=playing?'playing':'paused';
+  }catch(e){console.warn('Media Session metadata:',e)}
+ }
+ function setupMediaSession(){
+  if(!('mediaSession' in navigator))return;
+  try{
+   navigator.mediaSession.setActionHandler('play',()=>play());
+   navigator.mediaSession.setActionHandler('pause',()=>{if(playing)stop()});
+   navigator.mediaSession.setActionHandler('stop',()=>{if(playing)stop()});
+  }catch(e){console.warn('Media Session controls unavailable:',e)}
  }
  function openCategory(k){
   category=k;screens.home.classList.remove('active');screens.preset.classList.add('active');
@@ -86,6 +114,6 @@
  $('autoToggle').addEventListener('click',()=>{auto=!auto;$('autoToggle').classList.toggle('on',auto);$('autoToggle').setAttribute('aria-pressed',String(auto));status(auto?'AUTO NOT CONNECTED':(playing?'PLAYING':'STANDBY'))});
  $('playButton').addEventListener('click',()=>playing?stop():play());
  volume.addEventListener('input',e=>{const v=+e.target.value;$('volumeValue').textContent=v+'%';if(master&&ctx)master.gain.setTargetAtTime(v/100*.8,ctx.currentTime,.06)});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+ setupMediaSession();
  update();status('STANDBY')
 })();
