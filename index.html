@@ -1,69 +1,74 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090e16">
-  <title>NOCAN · Beta 0.1</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d0e">
+<title>NOCAN · Sound Studio</title>
+<link rel="stylesheet" href="sound.css?v=20261201-8">
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">N</span><div><strong>NOCAN</strong><small>VEHICLE ACOUSTIC LAB</small></div></div>
-      <span class="version">BETA 0.1</span>
-    </header>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="NOCAN 홈"><span class="brand-symbol">N</span><span><b>NOCAN</b><small>SOUND STUDIO</small></span></a>
+  </header>
 
-    <section class="intro">
-      <p class="eyebrow">DATA COLLECTION FIRST</p>
-      <h1>차량 소음 학습을<br>시작합니다.</h1>
-      <p class="sub">먼저 실내 소음과 주행 데이터를 수집합니다.<br>현재 버전은 ANC 소리를 출력하지 않습니다.</p>
+  <main>
+    <section id="homeScreen" class="screen active">
+      <div class="welcome">
+        <div class="eyebrow">YOUR CABIN, YOUR ATMOSPHERE</div>
+        <h1>오늘의 드라이브를<br><em>어떤 소리로</em> 채울까요?</h1>
+        <p>차량 소음은 부드럽게, 차 안의 분위기는 특별하게.</p>
+      </div>
+
+      <div class="ambient-panel">
+        <div class="ambient-glow"></div>
+        <div class="ambient-content">
+          <span class="eyebrow">SOUND MASKING</span>
+          <div class="ambient-name">BROWN NOISE <strong>SOUND MODE</strong></div>
+        </div>
+        <div class="ambient-orb" aria-hidden="true"><div class="orb-core"></div><div class="orb-ring ring-a"></div><div class="orb-ring ring-b"></div></div>
+      </div>
+
+      <div class="section-heading"><div><span class="eyebrow">CHOOSE YOUR SOUND</span><h2>사운드 모드</h2></div><span class="step">01 <i>/</i> 02</span></div>
+      <div class="category-list">
+        <button class="category-card vehicle-card" data-open="vehicle">
+          <span class="card-index">01</span><span class="category-art art-road"><i></i><i></i><i></i></span>
+          <span class="category-copy"><b>차량 소음 완화</b><small>ROAD · ENGINE · WIND</small><span class="category-desc">주행 소음을 덜 거슬리게</span></span><span class="arrow">↗</span>
+        </button>
+        <button class="category-card mood-card" data-open="mood">
+          <span class="card-index">02</span><span class="category-art art-fire"><i></i><i></i><i></i></span>
+          <span class="category-copy"><b>감성 사운드</b><small>AMBIENCE · NATURE · ESCAPE</small><span class="category-desc">차 안에 나만의 분위기를</span></span><span class="arrow">↗</span>
+        </button>
+      </div>
+      <div class="home-note"><span class="note-icon">✳</span><span>프리셋은 언제든 바꿀 수 있습니다.<br>세부 조정 없이 한 번의 선택으로 시작하세요.</span></div>
     </section>
 
-    <section class="panel mic-panel">
-      <div class="section-head"><div><span class="eyebrow">01 / AUDIO INPUT</span><h2>마이크 입력</h2></div><span id="micStatus" class="status"><i></i> 대기 중</span></div>
-      <div class="meter-wrap">
-        <div class="meter-label"><span>실시간 입력 레벨</span><strong id="levelText">0%</strong></div>
-        <div class="meter"><div id="levelBar"></div></div>
-        <canvas id="waveform" width="600" height="110" aria-label="마이크 입력 파형"></canvas>
+    <section id="presetScreen" class="screen">
+      <button class="back-button" id="backHome"><span>←</span> 모든 사운드</button>
+      <div class="preset-intro">
+        <div class="eyebrow" id="presetEyebrow">01 / VEHICLE MASKING</div>
+        <h1 id="presetTitle">차량 소음 완화</h1>
+        <p id="presetDescription">주행 환경에 어울리는 사운드를 선택하세요.</p>
       </div>
-      <div class="actions">
-        <button id="micStart" class="primary">마이크 시작</button>
-        <button id="micStop" class="secondary" disabled>중지</button>
+      <div id="autoCard" class="auto-card">
+        <div class="auto-icon">A</div><div class="auto-copy"><b>AUTO SELECT</b><small>주행 상태에 맞춰 프리셋 자동 선택</small></div><button id="autoToggle" class="switch" aria-pressed="false"><i></i></button>
       </div>
-      <p class="hint">마이크 권한은 HTTPS 환경에서 요청됩니다. 운전 중 화면 조작은 하지 마세요.</p>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="preset-tip"><span>✦</span><span id="presetTip">처음에는 Deep Brown부터 낮은 음량으로 비교해 보세요.</span></div>
     </section>
-
-    <section class="panel">
-      <div class="section-head"><div><span class="eyebrow">02 / VEHICLE DATA</span><h2>차량 데이터</h2></div><span class="status pending"><i></i> OBD 연동 준비 중</span></div>
-      <p class="body-copy">OBD2 블루투스 연결은 다음 단계에서 추가합니다. 현재는 테스트용 수동 입력값을 기록할 수 있습니다.</p>
-      <div class="data-grid">
-        <label>RPM<input id="rpmInput" type="number" min="0" max="8000" step="50" value="900"></label>
-        <label>속도 (km/h)<input id="speedInput" type="number" min="0" max="300" step="1" value="0"></label>
-        <label>엔진 부하 (%)<input id="loadInput" type="number" min="0" max="100" step="1" value="0"></label>
-      </div>
-    </section>
-
-    <section class="panel learn-panel">
-      <div class="section-head"><div><span class="eyebrow">03 / AUTO LEARNING</span><h2>학습 기록</h2></div><span id="recordStatus" class="status"><i></i> 기록 전</span></div>
-      <p class="body-copy">기록을 시작하면 마이크 레벨과 입력한 차량 데이터가 시간 정보와 함께 저장됩니다.</p>
-      <div class="record-summary">
-        <div><small>기록 시간</small><strong id="duration">00:00</strong></div>
-        <div><small>수집 샘플</small><strong id="sampleCount">0</strong></div>
-        <div><small>평균 입력</small><strong id="avgLevel">0%</strong></div>
-      </div>
-      <div class="actions">
-        <button id="recordStart" class="primary" disabled>학습 기록 시작</button>
-        <button id="recordStop" class="secondary" disabled>기록 종료</button>
-      </div>
-      <button id="downloadCsv" class="download" disabled>CSV 데이터 다운로드 <span>↓</span></button>
-    </section>
-
-    <footer>
-      <span>NOCAN / EXPERIMENTAL BUILD</span>
-      <span>ANC OUTPUT: DISABLED</span>
-    </footer>
   </main>
-  <script src="app.js"></script>
+
+  <footer class="player-dock">
+    <div class="player-top">
+      <div class="track-art"><span class="mini-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="track-info"><small id="playerCategory">VEHICLE MASKING</small><b id="playerName">Deep Brown</b><span id="engineState" aria-live="polite">STANDBY</span></div>
+      <button id="playButton" class="play-button" aria-label="재생 또는 정지"><span class="play-icon">▶</span></button>
+    </div>
+    <div class="volume-row"><span>VOLUME</span><input id="volume" type="range" min="0" max="60" value="18"><b id="volumeValue">18%</b></div>
+    <div class="dock-bottom copyright">© 2026 NOCAN <span>·</span> <a href="mailto:wnununw@gmail.com">wnununw@gmail.com</a></div>
+  </footer>
+</div>
+<script src="sound.js?v=20261201-4"></script>
 </body>
 </html>
