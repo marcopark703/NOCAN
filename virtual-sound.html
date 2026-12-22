@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0908">
+<meta name="description" content="NOCAN Virtual Drive Sound Lab — OBD2 연동 전 가상 사운드 튜닝 테스트 페이지">
+<title>NOCAN · Virtual Drive Sound Lab</title>
+<link rel="icon" type="image/svg+xml" href="./nocan-icon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+:root{
+  color-scheme:dark;
+  --bg:#0b0908;--panel:#171310;--panel2:#211a15;--line:#40372e;--line2:#77716a;
+  --text:#f1ece5;--muted:#a69a8d;--green:#9ac7a3;--green2:#71977a;--gold:#b89a78;--gold2:#d8b58c;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Manrope,'Noto Sans KR',sans-serif;
+  background:
+    radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),
+    radial-gradient(ellipse at 12% 45%,#241b15 0,transparent 42%),
+    var(--bg);
+  -webkit-text-size-adjust:100%;
+  overflow-x:clip;
+}
+button{font:inherit;color:inherit}
+.app{width:min(100%,900px);margin:0 auto;padding:0 20px 40px;overflow-x:clip}
+@media (orientation:landscape){.app{max-width:1200px;padding-left:35px;padding-right:35px}}
+
+/* ---- top nav + hero ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;border-bottom:1px solid #ffffff12}
+.back-link{display:inline-flex;align-items:center;gap:9px;color:#e2d7c8;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:-.01em;padding:6px 12px 6px 6px;border:1px solid transparent;border-radius:999px;transition:border-color .18s,background .18s}
+.back-link span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1d1711;font-size:17px;font-weight:600;line-height:1}
+.back-link:hover,.back-link:focus-visible{border-color:#4a4035;background:#171310;outline:none}
+.top-meta{font:9px var(--mono);letter-spacing:.14em;color:#8b7d6f;white-space:nowrap}
+.hero{padding:22px 2px 16px}
+.eyebrow{font:9px var(--mono);letter-spacing:.16em;color:#a58b6e;text-transform:uppercase}
+.hero h1{font-size:clamp(27px,6.4vw,44px);line-height:1.14;letter-spacing:-.055em;margin:10px 0 8px;font-weight:800;overflow-wrap:break-word}
+.hero .sub{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}
+.hero .sub b{color:var(--green);font-weight:600}
+
+/* ---- panels ---- */
+.panel{background:linear-gradient(150deg,#1a1511,#13100d);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 14px 34px #0004;min-width:0}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.section-head h2{font-size:16px;letter-spacing:-.03em;margin:4px 0 0;font-weight:700}
+.status{display:inline-flex;align-items:center;gap:6px;font:9px var(--mono);letter-spacing:.1em;color:#a3948a;border:1px solid var(--line);background:#14110e;border-radius:999px;padding:6px 10px;white-space:nowrap;flex:none}
+.status i{width:6px;height:6px;border-radius:50%;background:#6d6055;display:inline-block;flex:none}
+.status.live{color:#bfe0c4;border-color:#47624c}
+.status.live i{background:var(--green);box-shadow:0 0 8px #9ac7a366}
+.status.pending{color:#d8b58c;border-color:#5e4c39}
+.status.pending i{background:var(--gold);box-shadow:0 0 8px #b89a7866}
+
+/* ---- presets ---- */
+.preset-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.preset-btn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-width:0;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#1b1511;cursor:pointer;transition:border-color .18s,background .18s,transform .12s}
+.preset-btn:hover{border-color:#8b7c6c}
+.preset-btn:active{transform:scale(.992)}
+.preset-btn.selected{border-color:var(--gold);background:linear-gradient(140deg,#27201a,#171310);box-shadow:0 0 0 1px #b89a7826,0 8px 22px #0004}
+.preset-btn:focus-visible{outline:2px solid #d5c6b2;outline-offset:2px}
+.p-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.p-num{font:10px var(--mono);letter-spacing:.08em;color:#a69a8d}
+.p-tag{display:inline-flex;align-items:center;gap:5px;font:8px var(--mono);letter-spacing:.12em;color:#889a84}
+.preset-btn.selected .p-tag{color:#c3dfc5}
+.p-check{font-size:10px;color:var(--green);opacity:0;transition:opacity .18s}
+.preset-btn.selected .p-check{opacity:1}
+.p-name{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.p-sub{font-size:10px;color:#9a8d80;line-height:1.45}
+.preset-desc{margin:11px 2px 0;font-size:11.5px;line-height:1.65;color:#ab9d8f;min-height:3.4em}
+@media (min-width:640px){
+  .preset-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .preset-btn{padding:14px}
+}
+
+/* ---- power + volume + idle mute ---- */
+.power-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.power-btn{display:flex;align-items:center;gap:10px;padding:8px 15px 8px 9px;border:1px solid #5c4f42;border-radius:14px;background:#1d1712;cursor:pointer;flex:0 0 auto;transition:border-color .18s,background .18s}
+.power-btn:hover{border-color:#8b7c6c}
+.power-btn:focus-visible{outline:2px solid #d5c6b2;outline-offset:2px}
+.power-dot{width:36px;height:36px;border-radius:50%;border:1px solid #6d5c4b;display:grid;place-items:center;color:#a3937f;background:#14100d;transition:background .2s,color .2s,box-shadow .2s,border-color .2s}
+.power-btn b{display:block;font-size:13px;letter-spacing:-.01em}
+.power-btn small{display:block;font:9px var(--mono);letter-spacing:.14em;color:#9b8e80;margin-top:2px}
+.power-btn.on{border-color:#587a5d;background:linear-gradient(120deg,#1c2a20,#161a15)}
+.power-btn.on .power-dot{background:var(--green);border-color:var(--green);color:#0f1a12;box-shadow:0 0 22px #9ac7a355}
+.power-btn.on small{color:#b7d8bc}
+.vol-block{flex:1 1 170px;min-width:0}
+.range-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.range-head label{font:10px var(--mono);letter-spacing:.14em;color:#b3a596}
+.range-head output{font:500 14px var(--mono);color:#f1ece5;white-space:nowrap}
+.range-scale{display:flex;justify-content:space-between;font:9px var(--mono);color:#7a6d60;margin-top:-3px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:30px;margin:0;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) 0 var(--p),#493f35 var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--gold2);border:2px solid #1a1410;box-shadow:0 0 0 3px #b89a7826,0 3px 10px #0006}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:#493f35}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--gold)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold2);border:2px solid #1a1410}
+input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;border-radius:10px}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff10}
+.toggle-copy{min-width:0}
+.toggle-copy b{display:block;font-size:13px;letter-spacing:-.02em}
+.toggle-copy small{display:block;font-size:10px;color:#9a8d80;line-height:1.5;margin-top:3px}
+.switch{width:48px;height:28px;padding:4px;flex:none;border:0;border-radius:20px;background:#3d342c;cursor:pointer;transition:background .2s}
+.switch i{display:block;width:20px;height:20px;border-radius:50%;background:#a99c8d;transition:transform .2s,background .2s}
+.switch.on{background:#5a8a67}
+.switch.on i{transform:translateX(20px);background:#fff}
+.switch:focus-visible{outline:2px solid #d5c6b2;outline-offset:3px}
+
+/* ---- main grid: controls / visual ---- */
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media (min-width:900px){
+  .main-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;align-items:start}
+  .panel-controls{grid-column:1;grid-row:1;margin-bottom:0}
+  .panel-visual{grid-column:2;grid-row:1;margin-bottom:0}
+}
+
+/* ---- controls ---- */
+.ctl{padding:11px 0 8px;border-top:1px solid #ffffff0f}
+.ctl:first-of-type{border-top:0;padding-top:2px}
+.ctl .range-head label{font-size:11px;letter-spacing:.16em;color:#c6b7a5}
+.ctl .range-head output{font-size:16px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid transparent;border-radius:12px;padding:14px 14px;font:700 13px Manrope,'Noto Sans KR',sans-serif;letter-spacing:-.02em;cursor:pointer;transition:filter .15s,background .2s,border-color .2s}
+.btn.primary{flex:1 1 230px;background:linear-gradient(120deg,#b89a78,#cbaa82);color:#1b140d;box-shadow:0 8px 22px #b89a7826}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.primary.running{background:linear-gradient(120deg,#8fbe9b,#74a883);color:#0f1a12}
+.btn.primary.release{background:linear-gradient(120deg,#e2b681,#d49c66);color:#1d140a}
+.btn.ghost{flex:1 1 110px;background:#1d1712;border-color:#5c4f42;color:#e9dfd2}
+.btn.ghost:hover{border-color:#8b7c6c}
+.btn:disabled{cursor:default;opacity:.85}
+.btn:focus-visible{outline:2px solid #d5c6b2;outline-offset:3px}
+.hint{margin:12px 0 0;font-size:10px;line-height:1.6;color:#857769}
+.hint code{font:10px var(--mono);color:#b3a596}
+
+/* ---- visual ---- */
+.level-row{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.level-row .lbl{font:9px var(--mono);letter-spacing:.14em;color:#9a8d80;flex:none}
+.level-track{flex:1;min-width:0;height:8px;border-radius:8px;background:#241e18;border:1px solid #3a3129;overflow:hidden}
+.level-fill{width:100%;height:100%;background:linear-gradient(90deg,#71977a,#9ac7a3 68%,#d8b58c);transform-origin:left center;transform:scaleX(0);transition:transform .08s linear;will-change:transform}
+.level-row b{font:500 11px var(--mono);color:#e5d9c8;min-width:50px;text-align:right;flex:none}
+#scope{display:block;width:100%;max-width:100%;height:120px;border-radius:12px;border:1px solid #2e2720;background:#0f0c0a}
+@media (min-width:900px){#scope{height:150px}}
+.bov-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:24px}
+.bov-flash{font:500 9px var(--mono);letter-spacing:.14em;padding:5px 9px;border-radius:999px;border:1px solid #4a3f35;color:#8b7d6f;transition:background .12s,color .12s,border-color .12s,box-shadow .12s;flex:none}
+.bov-flash.on{border-color:#e2b681;background:#e2b681;color:#1b140d;box-shadow:0 0 20px #e2b68166}
+.mute-note{font-size:10px;line-height:1.4;color:#c8ad84;text-align:right;min-width:0}
+.visual-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff0f;font:9px var(--mono);letter-spacing:.08em;color:#7c6f62}
+.visual-foot b{color:#b7a591;font-weight:400}
+
+.foot{margin-top:18px;padding:12px 2px 0;border-top:1px solid #ffffff10;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:9px var(--mono);letter-spacing:.08em;color:#7c6f62}
+
+@media (max-width:400px){
+  .app{padding-left:14px;padding-right:14px}
+  .panel{padding:13px;border-radius:16px}
+  .hero{padding-top:18px}
+  .top-meta{font-size:8px}
+  .level-row b{min-width:42px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <nav class="topbar" aria-label="상위 페이지">
+    <a class="back-link" href="./"><span>←</span>NOCAN으로 돌아가기</a>
+    <span class="top-meta">LAB · TEST BUILD</span>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">NOCAN LAB · VIRTUAL DRIVE SOUND</div>
+    <h1>Virtual Drive Sound Lab</h1>
+    <p class="sub"><b>테스트용</b> · OBD2 연동 전 사운드 튜닝</p>
+  </header>
+
+  <section class="panel panel-presets" aria-label="음색 프리셋">
+    <div class="section-head">
+      <div><span class="eyebrow">01 / PRESET</span><h2>음색 프리셋</h2></div>
+      <span class="top-meta">WEB AUDIO · 0 FILES</span>
+    </div>
+    <div class="preset-row" id="presetRow" role="group" aria-label="프리셋 선택">
+      <button class="preset-btn selected" type="button" data-preset="future" aria-pressed="true">
+        <span class="p-top"><span class="p-num">01</span><span class="p-tag">EV / SF CHORD <span class="p-check" aria-hidden="true">✓</span></span></span>
+        <b class="p-name">Future Synth</b>
+        <small class="p-sub">5도 화음 신스 · RPM→피치, LOAD→로우패스</small>
+      </button>
+      <button class="preset-btn" type="button" data-preset="turbo" aria-pressed="false">
+        <span class="p-top"><span class="p-num">02</span><span class="p-tag">TURBINE + BOV <span class="p-check" aria-hidden="true">✓</span></span></span>
+        <b class="p-name">Turbo &amp; BOV</b>
+        <small class="p-sub">터빈 휘슬 + BOOST 급하강 시 BOV 자동 방출</small>
+      </button>
+      <button class="preset-btn" type="button" data-preset="deep" aria-pressed="false">
+        <span class="p-top"><span class="p-num">03</span><span class="p-tag">LOW DRONE <span class="p-check" aria-hidden="true">✓</span></span></span>
+        <b class="p-name">Deep Turbine</b>
+        <small class="p-sub">낮고 묵직한 저역 드론 + 부드러운 공기 질감</small>
+      </button>
+    </div>
+    <p class="preset-desc" id="presetDesc">EV·SF 느낌의 묵직한 5도 화음 신스.</p>
+  </section>
+
+  <section class="panel panel-power" aria-label="전원과 마스터 볼륨">
+    <div class="power-row">
+      <button id="powerBtn" class="power-btn" type="button" aria-pressed="false" aria-label="전원 켜기 또는 끄기">
+        <span class="power-dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>
+        </span>
+        <span><b>전원</b><small id="powerState">OFF</small></span>
+      </button>
+      <div class="vol-block">
+        <div class="range-head"><label for="volume">MASTER VOLUME</label><output id="volumeValue" for="volume">70%</output></div>
+        <input id="volume" type="range" min="0" max="100" step="1" value="70" aria-label="마스터 볼륨">
+      </div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-copy">
+        <b>아이들(정차) 무음</b>
+        <small>RPM 850 부근(아이들·정차)에서 전체 출력을 0으로. 켜져 있으면 시동 상태에서 조용합니다.</small>
+      </div>
+      <button id="idleToggle" class="switch on" type="button" role="switch" aria-checked="true" aria-label="아이들 정차 무음"><i></i></button>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <section class="panel panel-visual" aria-label="실시간 출력 레벨">
+      <div class="section-head">
+        <div><span class="eyebrow">02 / LIVE OUTPUT</span><h2>레벨 · 파형</h2></div>
+        <span id="engineState" class="status"><i></i><span id="engineText">STANDBY</span></span>
+      </div>
+      <div class="level-row">
+        <span class="lbl">LEVEL</span>
+        <div class="level-track" role="presentation"><div id="levelBar" class="level-fill"></div></div>
+        <b id="levelValue">-∞ dB</b>
+      </div>
+      <canvas id="scope" aria-label="출력 파형"></canvas>
+      <div class="bov-row">
+        <span id="bovFlash" class="bov-flash" aria-live="polite">BOV RELEASE</span>
+        <span id="muteNote" class="mute-note"></span>
+      </div>
+      <div class="visual-foot"><span>SMOOTH <b>140 ms</b></span><span>OBD2 CONNECTION <b>NOT LINKED</b></span></div>
+    </section>
+
+    <section class="panel panel-controls" aria-label="차량 상태 시뮬레이션 컨트롤">
+      <div class="section-head">
+        <div><span class="eyebrow">03 / VIRTUAL OBD2</span><h2>상태 시뮬레이션</h2></div>
+        <span class="top-meta">10 Hz → SMOOTH</span>
+      </div>
+
+      <div class="ctl">
+        <div class="range-head"><label for="rpmSlider">RPM</label><output id="rpmValue" for="rpmSlider">850 rpm</output></div>
+        <input id="rpmSlider" type="range" min="700" max="6500" step="10" value="850" aria-label="RPM">
+        <div class="range-scale"><span>700</span><span>6,500</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="range-head"><label for="loadSlider">LOAD</label><output id="loadValue" for="loadSlider">15%</output></div>
+        <input id="loadSlider" type="range" min="0" max="100" step="1" value="15" aria-label="엔진 부하">
+        <div class="range-scale"><span>0%</span><span>100%</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="range-head"><label for="boostSlider">BOOST</label><output id="boostValue" for="boostSlider">-0.30 bar</output></div>
+        <input id="boostSlider" type="range" min="-0.5" max="1.5" step="0.05" value="-0.3" aria-label="부스트 압력">
+        <div class="range-scale"><span>-0.5 bar</span><span>+1.5 bar</span></div>
+      </div>
+
+      <div class="actions">
+        <button id="fullThrottle" class="btn primary" type="button">풀악셀 → 확 떼기 (BOV 테스트)</button>
+        <button id="manualBov" class="btn ghost" type="button">수동 BOV 방출</button>
+      </div>
+
+      <p class="hint">모든 주파수·게인·필터는 <code>setTargetAtTime(…, 0.14)</code>로 140ms 보간해 OBD2 10Hz 폴링 계단을 막습니다. 외부 음원 없이 Web Audio API로만 합성합니다.</p>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>NOCAN · VIRTUAL DRIVE SOUND LAB (TEST)</span>
+    <span>테스트 전용 · 운전 중 조작 금지</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const SMOOTH = 0.14; // 모든 살아있는 오디오 파라미터에 setTargetAtTime 140ms
+
+  const PRESETS = {
+    future: {
+      desc: 'EV·SF 느낌의 묵직한 5도 화음 신스. RPM이 피치를, LOAD가 로우패스 필터와 약한 새추레이션을 엽니다. 정차(아이들)에서는 조용합니다.'
+    },
+    turbo: {
+      desc: 'BOOST가 오르면 고역 터빈 휘슬(밴드패스 노이즈 + 얇은 사인 휘슬)이 붙고, BOOST가 빠르게 떨어지면 BOV(치이이익—)가 자동으로 터집니다.'
+    },
+    deep: {
+      desc: '낮고 묵직한 저역 드론 위에 부드러운 공기 질감을 얹은 터빈 사운드. RPM·LOAD에 따라 밀도가 천천히 올라갑니다.'
+    }
+  };
+
+  const state = {
+    power: false,
+    preset: 'future',
+    idleMute: true,
+    volume: 0.7,
+    rpm: 850,
+    load: 15,
+    boost: -0.3
+  };
+
+  const el = {
+    powerBtn: $('powerBtn'), powerState: $('powerState'),
+    volume: $('volume'), volumeValue: $('volumeValue'),
+    idleToggle: $('idleToggle'),
+    presetDesc: $('presetDesc'),
+    engineState: $('engineState'), engineText: $('engineText'),
+    levelBar: $('levelBar'), levelValue: $('levelValue'), scope: $('scope'),
+    bovFlash: $('bovFlash'), muteNote: $('muteNote'),
+    rpm: $('rpmSlider'), rpmValue: $('rpmValue'),
+    load: $('loadSlider'), loadValue: $('loadValue'),
+    boost: $('boostSlider'), boostValue: $('boostValue'),
+    fullThrottle: $('fullThrottle'), manualBov: $('manualBov')
+  };
+
+  /* ================= 오디오 엔진 ================= */
+  let ctx = null, master = null, limiter = null, analyser = null, bovBus = null;
+  let fut = null, tur = null, deep = null;
+  let whiteBuf = null, pinkBuf = null, brownBuf = null, burstBuf = null;
+  let timeData = null;
+
+  function createNoiseBuffer(type, seconds) {
+    const sr = ctx.sampleRate;
+    const len = Math.floor(sr * seconds);
+    const buf = ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (type === 'white') {
+        d[i] = w;
+      } else if (type === 'pink') {
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+        b6 = w * 0.115926;
+      } else {
+        last = (last + 0.02 * w) / 1.02;
+        d[i] = last * 3.5;
+      }
+    }
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += d[i] * d[i];
+    const scale = 0.22 / (Math.sqrt(sum / len) || 1);
+    for (let i = 0; i < len; i++) d[i] = clamp(d[i] * scale, -0.95, 0.95);
+    // 루프 이음새: 끝 120ms를 시작 구간과 크로스페이드
+    const fade = Math.floor(sr * 0.12), start = len - fade;
+    for (let i = 0; i < fade; i++) {
+      const t = i / (fade - 1);
+      d[start + i] = d[start + i] * Math.cos(t * Math.PI / 2) + d[i] * Math.sin(t * Math.PI / 2);
+    }
+    return buf;
+  }
+
+  function saturationCurve(k) {
+    const n = 1024, curve = new Float32Array(n), norm = Math.tanh(k);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      curve[i] = Math.tanh(k * x) / norm;
+    }
+    return curve;
+  }
+
+  function noiseSource(buf) {
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    src.start();
+    return src;
+  }
+
+  // 1) Future Synth — 묵직한 5도 화음(루트·5도·옥타브·12도·2옥타브) + 로우패스 + 약한 새추레이션
+  function buildFuture() {
+    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(bus);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = 1.1; lp.connect(out);
+    const shaper = ctx.createWaveShaper(); shaper.curve = saturationCurve(1.9); shaper.oversample = '2x'; shaper.connect(lp);
+    const drive = ctx.createGain(); drive.gain.value = 1; drive.connect(shaper);
+    const mix = ctx.createGain(); mix.gain.value = 0.5; mix.connect(drive);
+
+    const defs = [
+      ['sine', 1, 0.55, 0],
+      ['sawtooth', 1, 0.34, -5],
+      ['sawtooth', 1.5, 0.30, 5],
+      ['sawtooth', 2, 0.20, 8],
+      ['triangle', 3, 0.11, -4],
+      ['sine', 4, 0.06, 0]
+    ];
+    const voices = defs.map(([type, ratio, gain, cents]) => {
+      const osc = ctx.createOscillator();
+      osc.type = type; osc.frequency.value = 55; osc.detune.value = cents;
+      const g = ctx.createGain(); g.gain.value = gain;
+      osc.connect(g); g.connect(mix); osc.start();
+      return { osc, ratio };
+    });
+    fut = { bus, out, lp, drive, mix, voices };
+  }
+
+  // 2) Turbo & BOV — 저역 바디 + 밴드패스 노이즈 휘슬 + 얇은 사인 휘슬
+  function buildTurbo() {
+    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
+
+    const engLP = ctx.createBiquadFilter(); engLP.type = 'lowpass'; engLP.frequency.value = 320; engLP.Q.value = 0.8;
+    const engGain = ctx.createGain(); engGain.gain.value = 0;
+    noiseSource(brownBuf).connect(engLP); engLP.connect(engGain); engGain.connect(bus);
+
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200; bp.Q.value = 1.5;
+    const whineNoise = ctx.createGain(); whineNoise.gain.value = 0;
+    noiseSource(whiteBuf).connect(bp); bp.connect(whineNoise); whineNoise.connect(bus);
+
+    const sineGain = ctx.createGain(); sineGain.gain.value = 0; sineGain.connect(bus);
+    const whistles = [0, 7].map((cents) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine'; osc.frequency.value = 1200; osc.detune.value = cents;
+      osc.connect(sineGain); osc.start();
+      return osc;
+    });
+    tur = { bus, engLP, engGain, bp, whineNoise, sineGain, whistles };
+  }
+
+  // 3) Deep Turbine — 저역 드론(샤우 + 5도 + 서브 사인) + 공기 질감(핑크 노이즈 밴드패스)
+  function buildDeep() {
+    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 1.3;
+    const droneGain = ctx.createGain(); droneGain.gain.value = 0; droneGain.connect(bus);
+    lp.connect(droneGain);
+
+    const droneA = ctx.createOscillator(); droneA.type = 'sawtooth'; droneA.frequency.value = 34;
+    const droneB = ctx.createOscillator(); droneB.type = 'sawtooth'; droneB.frequency.value = 51; droneB.detune.value = 6;
+    const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = 34;
+    const gA = ctx.createGain(); gA.gain.value = 0.42;
+    const gB = ctx.createGain(); gB.gain.value = 0.28;
+    const gS = ctx.createGain(); gS.gain.value = 0.5;
+    droneA.connect(gA); gA.connect(lp);
+    droneB.connect(gB); gB.connect(lp);
+    sub.connect(gS); gS.connect(droneGain);
+    droneA.start(); droneB.start(); sub.start();
+
+    const airBP = ctx.createBiquadFilter(); airBP.type = 'bandpass'; airBP.frequency.value = 700; airBP.Q.value = 0.55;
+    const airGain = ctx.createGain(); airGain.gain.value = 0;
+    noiseSource(pinkBuf).connect(airBP); airBP.connect(airGain); airGain.connect(bus);
+
+    deep = { bus, lp, droneGain, droneA, droneB, sub, airBP, airGain };
+  }
+
+  function initAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = null; return false; }
+
+    whiteBuf = createNoiseBuffer('white', 2);
+    pinkBuf = createNoiseBuffer('pink', 3);
+    brownBuf = createNoiseBuffer('brown', 3);
+    burstBuf = createNoiseBuffer('white', 1.6);
+
+    master = ctx.createGain(); master.gain.value = 0;
+    limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -8; limiter.knee.value = 8; limiter.ratio.value = 8;
+    limiter.attack.value = 0.003; limiter.release.value = 0.18;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.55;
+    timeData = new Float32Array(analyser.fftSize);
+
+    bovBus = ctx.createGain(); bovBus.gain.value = 1;
+
+    master.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
+    bovBus.connect(master);
+
+    buildFuture(); buildTurbo(); buildDeep();
+    boostPrev = state.boost;
+    bovArmed = state.boost >= 0.45;
+    return true;
+  }
+
+  function applyAudio() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const st = (param, value) => param.setTargetAtTime(value, t, SMOOTH);
+
+    const rr = clamp((state.rpm - 700) / (6500 - 700), 0, 1);
+    const ln = clamp(state.load / 100, 0, 1);
+    const bN = clamp(state.boost / 1.5, 0, 1);
+    const gate = state.idleMute ? smooth(850, 1050, state.rpm) : 1;
+    gateNow = gate;
+
+    st(master.gain, state.power ? Math.pow(state.volume, 1.4) * 0.9 : 0);
+
+    // 1) Future Synth — RPM→피치, LOAD→로우패스 열림 + 새추레이션 드라이브
+    const f0 = 50 * Math.pow(2, rr * 2.1);
+    for (const v of fut.voices) st(v.osc.frequency, f0 * v.ratio);
+    st(fut.lp.frequency, 170 * Math.pow(22, ln) * (0.65 + 0.55 * rr));
+    st(fut.lp.Q, 1.0 + 1.6 * ln);
+    st(fut.drive.gain, 1.0 + 1.5 * ln);
+    st(fut.out.gain, gate * (0.12 + 0.52 * Math.pow(rr, 0.75) + 0.20 * ln));
+    st(fut.bus.gain, state.preset === 'future' ? 1 : 0);
+
+    // 2) Turbo & BOV — BOOST 상승→터빈 휘슬 상승, 급하강은 detectBoostDrop()이 BOV로
+    const bP = Math.pow(bN, 1.35);
+    st(tur.bp.frequency, 820 + 2300 * rr + 3300 * bN);
+    st(tur.bp.Q, 1.2 + 3.2 * bN);
+    st(tur.whineNoise.gain, gate * (0.3 + 0.85 * rr + 3.0 * bP));
+    const wf = 1050 + 2100 * rr + 2100 * bN;
+    for (const o of tur.whistles) st(o.frequency, wf);
+    st(tur.sineGain.gain, gate * (0.025 + 0.13 * bP + 0.04 * rr));
+    st(tur.engLP.frequency, 220 + 520 * rr);
+    st(tur.engGain.gain, gate * (0.12 + 0.42 * rr));
+    st(tur.bus.gain, state.preset === 'turbo' ? 1 : 0);
+
+    // 3) Deep Turbine — 낮은 드론 + 공기 질감
+    const df = 34 * Math.pow(2, rr * 1.25);
+    st(deep.droneA.frequency, df);
+    st(deep.droneB.frequency, df * 1.5);
+    st(deep.sub.frequency, df);
+    st(deep.lp.frequency, 110 + 260 * rr + 70 * ln);
+    st(deep.droneGain.gain, gate * (0.24 + 0.50 * rr + 0.10 * ln));
+    st(deep.airBP.frequency, 520 + 650 * rr + 180 * ln);
+    st(deep.airGain.gain, gate * (0.14 + 0.46 * rr + 0.16 * ln));
+    st(deep.bus.gain, state.preset === 'deep' ? 1 : 0);
+  }
+
+  /* ---- BOV 원샷: "치이이익—" ---- */
+  let boostPrev = -0.3, bovArmed = false, lastBovAt = 0, bovFlashTimer = 0;
+
+  function fireBOV(strength) {
+    if (!ctx || ctx.state !== 'running' || !burstBuf) return false;
+    const s = clamp(typeof strength === 'number' ? strength : 1, 0.55, 1.25);
+    const now = ctx.currentTime;
+
+    const src = ctx.createBufferSource(); src.buffer = burstBuf;
+    const offset = Math.random() * (burstBuf.duration - 1.1);
+
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.4;
+    bp.frequency.setValueAtTime(5400 + 900 * s, now);
+    bp.frequency.exponentialRampToValueAtTime(1700, now + 0.5);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 650; hp.Q.value = 0.5;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.exponentialRampToValueAtTime(1.9 * s, now + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.85 * s, now + 0.09);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.86);
+
+    // "치이이익" 플러터 — 초당 30여 회 진폭 변조
+    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 27 + Math.random() * 8;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(0.22 * s, now);
+    lfoGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    lfo.connect(lfoGain); lfoGain.connect(env.gain);
+
+    src.connect(bp); bp.connect(hp); hp.connect(env); env.connect(bovBus);
+    src.start(now, offset, 1.0); lfo.start(now);
+    src.stop(now + 0.95); lfo.stop(now + 0.95);
+    src.onended = () => {
+      try { src.disconnect(); bp.disconnect(); hp.disconnect(); env.disconnect(); lfoGain.disconnect(); } catch (_) {}
+    };
+
+    lastBovAt = performance.now();
+    bovArmed = false;
+    boostPrev = state.boost;
+    flashBOV();
+    return true;
+  }
+
+  function detectBoostDrop(dt) {
+    const b = state.boost;
+    const delta = b - boostPrev;
+    const rate = dt > 0 ? delta / dt : 0;
+    const now = performance.now();
+    if (state.power && state.preset === 'turbo' && bovArmed && boostPrev >= 0.4 && delta <= -0.16 && rate <= -1.6 && now - lastBovAt > 420) {
+      fireBOV(0.7 + boostPrev * 0.3);
+    }
+    if (b >= 0.45) bovArmed = true;
+    boostPrev = b;
+  }
+
+  function flashBOV() {
+    el.bovFlash.classList.add('on');
+    clearTimeout(bovFlashTimer);
+    bovFlashTimer = setTimeout(() => el.bovFlash.classList.remove('on'), 800);
+  }
+
+  /* ================= 전원 ================= */
+  async function powerOn() {
+    if (!ctx && !initAudio()) { updatePowerUI(); return false; }
+    state.power = true;
+    boostPrev = state.boost;
+    bovArmed = state.boost >= 0.45;
+    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { console.warn('AudioContext resume failed', e); }
+    if (ctx.state === 'running') applyAudio();
+    updatePowerUI();
+    return true;
+  }
+
+  function powerOff() {
+    state.power = false;
+    cancelAuto();
+    if (ctx && ctx.state === 'running') {
+      master.gain.setTargetAtTime(0, ctx.currentTime, SMOOTH);
+      const c = ctx;
+      setTimeout(() => { if (!state.power && c.state === 'running') c.suspend().catch(() => {}); }, 950);
+    }
+    updatePowerUI();
+  }
+
+  function updatePowerUI() {
+    el.powerBtn.classList.toggle('on', state.power);
+    el.powerBtn.setAttribute('aria-pressed', String(state.power));
+    el.powerState.textContent = state.power ? 'ON' : 'OFF';
+  }
+
+  /* ================= 풀악셀 → 확 떼기 시퀀스 ================= */
+  const RUN_LABEL = '풀악셀 → 확 떼기 (BOV 테스트)';
+  let autoRun = null;
+
+  function startFullThrottle() {
+    if (autoRun) return;
+    if (!state.power) powerOn();
+    autoRun = {
+      t0: performance.now(),
+      from: { rpm: state.rpm, load: state.load, boost: state.boost },
+      released: false
+    };
+    el.fullThrottle.disabled = true;
+    el.fullThrottle.classList.add('running');
+    el.fullThrottle.classList.remove('release');
+    el.fullThrottle.textContent = '가속 중…';
+  }
+
+  function updateAuto(ts) {
+    const e = (ts - autoRun.t0) / 1000;
+    const from = autoRun.from;
+    if (e < 1.6) {
+      const k = smooth(0, 1, e / 1.6);
+      setSim(lerp(from.rpm, 5800, k), lerp(from.load, 100, k), lerp(from.boost, 1.35, k));
+    } else if (e < 1.74) {
+      if (!autoRun.released) {
+        autoRun.released = true;
+        fireBOV(1.1);
+        el.fullThrottle.classList.remove('running');
+        el.fullThrottle.classList.add('release');
+        el.fullThrottle.textContent = 'BOV 방출!';
+      }
+      const kd = Math.pow(clamp((e - 1.6) / 0.14, 0, 1), 0.5);
+      setSim(lerp(5800, 2300, kd), lerp(100, 0, kd), lerp(1.35, -0.45, kd));
+    } else if (e < 3.1) {
+      const k = 1 - Math.pow(1 - clamp((e - 1.74) / 1.36, 0, 1), 2);
+      setSim(lerp(2300, 850, k), 0, lerp(-0.45, -0.3, k));
+    } else {
+      setSim(850, 0, -0.3);
+      finishAuto();
+    }
+  }
+
+  function finishAuto() {
+    autoRun = null;
+    el.fullThrottle.disabled = false;
+    el.fullThrottle.classList.remove('running', 'release');
+    el.fullThrottle.textContent = RUN_LABEL;
+  }
+
+  function cancelAuto() {
+    if (!autoRun) return;
+    finishAuto();
+  }
+
+  /* ================= 컨트롤 / UI ================= */
+  function setSim(rpm, load, boost) {
+    state.rpm = clamp(Math.round(rpm / 10) * 10, 700, 6500);
+    state.load = Math.round(clamp(load, 0, 100));
+    state.boost = Math.round(clamp(boost, -0.5, 1.5) * 20) / 20;
+    el.rpm.value = state.rpm;
+    el.load.value = state.load;
+    el.boost.value = state.boost;
+    updateReadouts();
+  }
+
+  const fmtInt = (n) => Math.round(n).toLocaleString('en-US');
+  const fmtBoost = (v) => (v > 0 ? '+' : '') + v.toFixed(2) + ' bar';
+
+  function syncFill(input) {
+    const min = +input.min, max = +input.max, v = +input.value;
+    const pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+    input.style.setProperty('--p', pct.toFixed(1) + '%');
+  }
+
+  function updateReadouts() {
+    el.rpmValue.textContent = fmtInt(state.rpm) + ' rpm';
+    el.loadValue.textContent = Math.round(state.load) + '%';
+    el.boostValue.textContent = fmtBoost(state.boost);
+    el.volumeValue.textContent = Math.round(+el.volume.value) + '%';
+    syncFill(el.rpm); syncFill(el.load); syncFill(el.boost); syncFill(el.volume);
+  }
+
+  function readControls() {
+    state.volume = clamp(+el.volume.value / 100, 0, 1);
+    state.rpm = +el.rpm.value;
+    state.load = +el.load.value;
+    state.boost = +el.boost.value;
+  }
+
+  function selectPreset(id) {
+    if (!PRESETS[id] || state.preset === id) return;
+    state.preset = id;
+    document.querySelectorAll('.preset-btn').forEach((b) => {
+      const on = b.dataset.preset === id;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    el.presetDesc.textContent = PRESETS[id].desc;
+    if (ctx && ctx.state === 'running') applyAudio();
+    updateStatus();
+  }
+
+  let lastStatusText = '';
+  function updateStatus() {
+    const supported = !!(window.AudioContext || window.webkitAudioContext);
+    let text = 'STANDBY', cls = 'status';
+    if (!supported) {
+      text = 'AUDIO UNSUPPORTED'; cls = 'status pending';
+    } else if (state.power) {
+      if (!ctx || ctx.state !== 'running') { text = 'RESUMING…'; cls = 'status pending'; }
+      else if (gateNow < 0.05) { text = 'IDLE MUTE'; cls = 'status pending'; }
+      else { text = 'PLAYING'; cls = 'status live'; }
+    }
+    if (text !== lastStatusText) { lastStatusText = text; el.engineText.textContent = text; }
+    if (el.engineState.className !== cls) el.engineState.className = cls;
+
+    const note = (state.power && supported && gateNow < 0.05) ? '아이들 무음 ON — RPM을 올리면 소리가 켜집니다' : '';
+    if (el.muteNote.textContent !== note) el.muteNote.textContent = note;
+  }
+
+  /* ================= 시각화 ================= */
+  let scopeCtx = null, levelSm = 0, gateNow = 0, dbText = '';
+
+  function drawScope(dt) {
+    const canvas = el.scope;
+    if (!canvas) return;
+    if (!scopeCtx) scopeCtx = canvas.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+    let rms = 0;
+    if (analyser && ctx && ctx.state === 'running') {
+      analyser.getFloatTimeDomainData(timeData);
+      let sum = 0;
+      for (let i = 0; i < timeData.length; i++) sum += timeData[i] * timeData[i];
+      rms = Math.sqrt(sum / timeData.length);
+    }
+
+    const db = 20 * Math.log10(rms + 1e-7);
+    const lv = clamp((db + 60) / 60, 0, 1);
+    levelSm += (lv - levelSm) * Math.min(1, dt * 12);
+    el.levelBar.style.transform = 'scaleX(' + levelSm.toFixed(3) + ')';
+    const txt = rms < 0.0008 ? '-∞ dB' : Math.round(db) + ' dB';
+    if (txt !== dbText) { dbText = txt; el.levelValue.textContent = txt; }
+
+    const g = scopeCtx;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#0f0c0a';
+    g.fillRect(0, 0, w, h);
+    g.lineWidth = Math.max(1, dpr);
+    g.strokeStyle = 'rgba(216,181,140,0.10)';
+    g.beginPath();
+    for (let i = 1; i < 4; i++) { const y = Math.round(h * i / 4) + 0.5; g.moveTo(0, y); g.lineTo(w, y); }
+    g.stroke();
+    g.strokeStyle = 'rgba(216,181,140,0.18)';
+    g.beginPath(); const mid = Math.round(h / 2) + 0.5; g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
+
+    g.beginPath();
+    if (timeData && rms > 0.00001) {
+      const n = timeData.length;
+      const step = Math.max(1, Math.floor(n / Math.max(1, w)));
+      const amp = h * 0.46 * 2.6;
+      let started = false;
+      for (let i = 0; i < n; i += step) {
+        const x = (i / (n - 1)) * w;
+        const y = h / 2 - clamp(timeData[i] * amp, -h * 0.47, h * 0.47);
+        if (!started) { g.moveTo(x, y); started = true; } else g.lineTo(x, y);
+      }
+    } else {
+      g.moveTo(0, h / 2);
+      g.lineTo(w, h / 2);
+    }
+    g.strokeStyle = '#9ac7a3';
+    g.lineWidth = 1.6 * dpr;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.stroke();
+  }
+
+  /* ================= 메인 루프 ================= */
+  let lastFrameT = 0, lastAudioT = 0, lastStatusT = 0;
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    const dt = lastFrameT ? Math.min(0.12, (ts - lastFrameT) / 1000) : 0.016;
+    lastFrameT = ts;
+
+    if (autoRun) updateAuto(ts);
+
+    if (ctx && ctx.state === 'running') {
+      if (!lastAudioT || ts - lastAudioT >= 40) {
+        const dtA = lastAudioT ? Math.min(0.25, (ts - lastAudioT) / 1000) : 0.04;
+        lastAudioT = ts;
+        applyAudio();
+        detectBoostDrop(dtA);
+      }
+    } else {
+      lastAudioT = 0;
+    }
+
+    drawScope(dt);
+
+    if (ts - lastStatusT > 180) {
+      lastStatusT = ts;
+      updateStatus();
+    }
+  }
+
+  /* ================= 이벤트 ================= */
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => selectPreset(btn.dataset.preset));
+  });
+
+  el.powerBtn.addEventListener('click', () => { if (state.power) powerOff(); else powerOn(); });
+
+  el.volume.addEventListener('input', () => {
+    state.volume = clamp(+el.volume.value / 100, 0, 1);
+    updateReadouts();
+    if (ctx && ctx.state === 'running') {
+      master.gain.setTargetAtTime(state.power ? Math.pow(state.volume, 1.4) * 0.9 : 0, ctx.currentTime, SMOOTH);
+    }
+  });
+
+  el.rpm.addEventListener('input', () => { cancelAuto(); state.rpm = +el.rpm.value; updateReadouts(); });
+  el.load.addEventListener('input', () => { cancelAuto(); state.load = +el.load.value; updateReadouts(); });
+  el.boost.addEventListener('input', () => { cancelAuto(); state.boost = +el.boost.value; updateReadouts(); });
+
+  el.idleToggle.addEventListener('click', () => {
+    state.idleMute = !state.idleMute;
+    el.idleToggle.classList.toggle('on', state.idleMute);
+    el.idleToggle.setAttribute('aria-checked', String(state.idleMute));
+    if (ctx && ctx.state === 'running') applyAudio();
+    updateStatus();
+  });
+
+  el.fullThrottle.addEventListener('click', startFullThrottle);
+
+  el.manualBov.addEventListener('click', async () => {
+    if (!state.power) await powerOn();
+    else if (ctx && ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
+    fireBOV(0.95);
+  });
+
+  /* ================= 초기화 ================= */
+  readControls();
+  el.idleToggle.classList.toggle('on', state.idleMute);
+  el.idleToggle.setAttribute('aria-checked', String(state.idleMute));
+  el.presetDesc.textContent = PRESETS[state.preset].desc;
+  updateReadouts();
+  updatePowerUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
