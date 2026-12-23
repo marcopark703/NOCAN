@@ -106,33 +106,40 @@ button{font:inherit;color:inherit}
 .status.pending{color:#FFE2A4;border-color:rgba(242,184,75,.38)}
 .status.pending i{background:var(--warn);box-shadow:0 0 8px rgba(242,184,75,.55)}
 
-/* ---- presets ---- */
-.preset-row{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+/* ---- presets (4-card visual gallery) ---- */
+.preset-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .preset-btn{
-  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
-  width:100%;min-width:0;text-align:left;padding:14px;
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:0;
+  width:100%;min-width:0;text-align:left;padding:0;overflow:hidden;
   border:1px solid var(--line);border-radius:14px;background:var(--surface);
   cursor:pointer;transition:border-color .18s,background .18s,transform .12s,box-shadow .18s;
 }
 .preset-btn:hover{border-color:var(--line-strong)}
-.preset-btn:active{transform:scale(.993)}
+.preset-btn:active{transform:scale(.99)}
 .preset-btn.selected{
   border-color:var(--accent);
   background:var(--surface-hi);
-  box-shadow:inset 0 1px 0 rgba(77,163,255,.35), 0 0 0 1px rgba(77,163,255,.5);
+  box-shadow:inset 0 1px 0 rgba(77,163,255,.35), 0 0 0 1px rgba(77,163,255,.55);
 }
 .preset-btn:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
-.p-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
-.p-num{font:10px var(--mono);letter-spacing:.08em;color:var(--dim)}
-.p-tag{display:inline-flex;align-items:center;gap:5px;font:9px var(--mono);letter-spacing:.1em;color:var(--dim)}
+.p-media{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#080A10;border-bottom:1px solid var(--line)}
+.p-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease,opacity .25s ease;opacity:.86}
+.preset-btn:hover .p-media img,.preset-btn.selected .p-media img{opacity:1;transform:scale(1.03)}
+.p-body{display:flex;flex-direction:column;gap:3px;width:100%;padding:11px 12px 12px}
+.p-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.p-num{font:9.5px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.p-tag{display:inline-flex;align-items:center;gap:4px;font:8.5px var(--mono);letter-spacing:.08em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .preset-btn.selected .p-tag{color:var(--accent-soft)}
-.p-check{font-size:11px;color:var(--accent);opacity:0;transition:opacity .18s}
+.p-check{font-size:10.5px;color:var(--accent);opacity:0;transition:opacity .18s}
 .preset-btn.selected .p-check{opacity:1}
-.p-name{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
-.p-sub{font-size:11px;color:var(--muted);line-height:1.45}
+.p-name{font-size:14px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.p-sub{font-size:10.5px;color:var(--muted);line-height:1.4}
 .preset-desc{margin:12px 2px 0;font-size:12px;line-height:1.65;color:var(--muted);min-height:2.8em}
-@media (min-width:640px){
-  .preset-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (min-width:900px){
+  .preset-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+}
+@media (max-width:390px){
+  .preset-row{grid-template-columns:minmax(0,1fr)}
 }
 
 /* ---- power + volume + idle mute ---- */
@@ -277,7 +284,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
 <main class="app">
   <nav class="topbar" aria-label="상위 페이지">
     <a class="back-link" href="./"><span>←</span>NOCAN으로 돌아가기</a>
-    <span class="top-meta">LAB · v0.2</span>
+    <span class="top-meta">LAB · v0.3</span>
   </nav>
 
   <header class="hero">
@@ -295,19 +302,36 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     </div>
     <div class="preset-row" id="presetRow" role="group" aria-label="프리셋 선택">
       <button class="preset-btn selected" type="button" data-preset="glide" aria-pressed="true">
-        <span class="p-top"><span class="p-num">01</span><span class="p-tag">SHEPARD · EV <span class="p-check" aria-hidden="true">✓</span></span></span>
-        <b class="p-name">Electric Glide</b>
-        <small class="p-sub">노이즈 0% · BMW/타이칸 결 맑은 모터 상승감</small>
+        <span class="p-media"><img src="./assets/preset-glide.jpg" alt="전기 스포츠 세단 실루엣" loading="eager"></span>
+        <span class="p-body">
+          <span class="p-top"><span class="p-num">01</span><span class="p-tag">EV GLIDE <span class="p-check" aria-hidden="true">✓</span></span></span>
+          <b class="p-name">Electric Glide</b>
+          <small class="p-sub">타이칸 결 · 노이즈 0% 맑은 상승감</small>
+        </span>
       </button>
       <button class="preset-btn" type="button" data-preset="future" aria-pressed="false">
-        <span class="p-top"><span class="p-num">02</span><span class="p-tag">EV / SF CHORD <span class="p-check" aria-hidden="true">✓</span></span></span>
-        <b class="p-name">Future Synth</b>
-        <small class="p-sub">5도 화음 신스 · RPM→피치, LOAD→로우패스</small>
+        <span class="p-media"><img src="./assets/preset-synth.jpg" alt="미래형 콘셉트 쿠페" loading="eager"></span>
+        <span class="p-body">
+          <span class="p-top"><span class="p-num">02</span><span class="p-tag">SF CHORD <span class="p-check" aria-hidden="true">✓</span></span></span>
+          <b class="p-name">Future Synth</b>
+          <small class="p-sub">5도 화음 신스 · 선명한 SF 콕핏</small>
+        </span>
       </button>
       <button class="preset-btn" type="button" data-preset="turbo" aria-pressed="false">
-        <span class="p-top"><span class="p-num">03</span><span class="p-tag">TURBINE + BOV <span class="p-check" aria-hidden="true">✓</span></span></span>
-        <b class="p-name">Turbo &amp; BOV</b>
-        <small class="p-sub">0.35~1.0 bar 실주행 부스트 터빈 + BOV 방출</small>
+        <span class="p-media"><img src="./assets/preset-turbo.jpg" alt="티타늄 터보 임펠러" loading="eager"></span>
+        <span class="p-body">
+          <span class="p-top"><span class="p-num">03</span><span class="p-tag">TURBO + BOV <span class="p-check" aria-hidden="true">✓</span></span></span>
+          <b class="p-name">Turbo &amp; BOV</b>
+          <small class="p-sub">0.35~1.0 bar 실주행 터빈 + BOV</small>
+        </span>
+      </button>
+      <button class="preset-btn" type="button" data-preset="star" aria-pressed="false">
+        <span class="p-media"><img src="./assets/preset-star.jpg" alt="우주선 이온 엔진" loading="eager"></span>
+        <span class="p-body">
+          <span class="p-top"><span class="p-num">04</span><span class="p-tag">WARP DRIVE <span class="p-check" aria-hidden="true">✓</span></span></span>
+          <b class="p-name">Star Cruiser</b>
+          <small class="p-sub">우주선 맥동 + 이온 추진 윙—</small>
+        </span>
       </button>
     </div>
     <p class="preset-desc" id="presetDesc"></p>
@@ -394,7 +418,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
   </div>
 
   <footer class="foot">
-    <span>NOCAN · VIRTUAL DRIVE SOUND LAB v0.2</span>
+    <span>NOCAN · VIRTUAL DRIVE SOUND LAB v0.3</span>
     <span>테스트 전용 · 운전 중 조작 금지</span>
   </footer>
 </main>
@@ -439,6 +463,9 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     },
     turbo: {
       desc: '실주행 부스트 기준(0.35~1.0 bar)으로 재조정한 터빈 휘슬 + BOV. 가속으로 0.4 bar 이상 오른 뒤 페달을 떼면 BOV(치이이익—)가 자동으로 터집니다.'
+    },
+    star: {
+      desc: 'Future Synth(선명한 톱니 화음)와 달리 톱니파·노이즈를 모두 뺀 우주선 워프 사운드. 낮은 이온 추진 맥동(1.8~5.2Hz)과 디튠 사인 코러스 공명, 가속 시 고역으로 살짝 열리는 유리빛 여운으로 비행 감각을 냅니다.'
     }
   };
 
@@ -472,7 +499,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
 
   /* ================= 오디오 엔진 ================= */
   let ctx = null, master = null, limiter = null, analyser = null, bovBus = null;
-  let glide = null, fut = null, tur = null;
+  let glide = null, fut = null, tur = null, star = null;
   let whiteBuf = null, brownBuf = null, burstBuf = null;
   let timeData = null;
 
@@ -597,6 +624,47 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     tur = { bus, engLP, engGain, bp, whineNoise, sineGain, whistles };
   }
 
+  // 4) Star Cruiser — 톱니파·노이즈 0%, 우주선 이온 엔진 맥동(LFO) + 디튠 사인 코러스 + 워프 쉬머
+  function buildStar() {
+    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(bus);
+
+    // 저역 이온 맥동 (호버링 추진감)
+    const subA = ctx.createOscillator(); subA.type = 'sine'; subA.frequency.value = 46;
+    const subB = ctx.createOscillator(); subB.type = 'sine'; subB.frequency.value = 46; subB.detune.value = 9;
+    const subMix = ctx.createGain(); subMix.gain.value = 0.55;
+    const pulseGate = ctx.createGain(); pulseGate.gain.value = 0.85;
+    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 2.0;
+    const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.28;
+    lfo.connect(lfoAmt); lfoAmt.connect(pulseGate.gain);
+    subA.connect(subMix); subB.connect(subMix);
+    subMix.connect(pulseGate); pulseGate.connect(out);
+
+    // 중역 코러스 워프 공명 (디튠 트라이앵글/사인 3중주)
+    const warpLP = ctx.createBiquadFilter(); warpLP.type = 'lowpass'; warpLP.frequency.value = 560; warpLP.Q.value = 2.2;
+    const warpGain = ctx.createGain(); warpGain.gain.value = 0.0;
+    const wDefs = [
+      ['triangle', 2.0, 0.22, -11],
+      ['sine', 2.0, 0.26, 11],
+      ['sine', 3.0, 0.14, 0]
+    ];
+    const warpOscs = wDefs.map(([type, ratio, gain, cents]) => {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = 92; o.detune.value = cents;
+      const g = ctx.createGain(); g.gain.value = gain;
+      o.connect(g); g.connect(warpLP); o.start();
+      return { o, ratio };
+    });
+    warpLP.connect(warpGain); warpGain.connect(out);
+
+    // 가속 시 은은하게 열리는 고역 쉬머 (유리빛 공명)
+    const shimOsc = ctx.createOscillator(); shimOsc.type = 'sine'; shimOsc.frequency.value = 276;
+    const shimGain = ctx.createGain(); shimGain.gain.value = 0;
+    shimOsc.connect(shimGain); shimGain.connect(out);
+
+    subA.start(); subB.start(); lfo.start(); shimOsc.start();
+    star = { bus, out, subA, subB, lfo, lfoAmt, warpLP, warpGain, warpOscs, shimOsc, shimGain };
+  }
+
   function initAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -618,7 +686,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     master.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
     bovBus.connect(master);
 
-    buildGlide(); buildFuture(); buildTurbo();
+    buildGlide(); buildFuture(); buildTurbo(); buildStar();
     boostPrev = state.boost;
     bovArmed = state.boost >= 0.4;
     return true;
@@ -682,6 +750,20 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     st(tur.engLP.frequency, 190 + 460 * rr + 140 * ln);
     st(tur.engGain.gain, gate * (0.10 + 0.36 * rr + 0.14 * ln));
     st(tur.bus.gain, state.preset === 'turbo' ? 1 : 0);
+
+    // 4) Star Cruiser — 맥동 LFO 1.8Hz→5.2Hz, 디튠 코러스 워프 공명
+    const sf = 42 * Math.pow(2, rr * 1.15);
+    st(star.subA.frequency, sf);
+    st(star.subB.frequency, sf * 1.007);
+    st(star.lfo.frequency, 1.8 + rr * 2.2 + ln * 1.2);
+    st(star.lfoAmt.gain, 0.22 + 0.14 * ln);
+    for (const w of star.warpOscs) st(w.o.frequency, sf * w.ratio);
+    st(star.warpLP.frequency, 340 + 980 * ln + 380 * rr);
+    st(star.warpGain.gain, 0.22 + 0.56 * ln + 0.24 * rr);
+    st(star.shimOsc.frequency, sf * 6.0);
+    st(star.shimGain.gain, Math.pow(ln, 1.4) * (0.04 + 0.08 * rr));
+    st(star.out.gain, gate * (0.20 + 0.44 * rr + 0.36 * ln));
+    st(star.bus.gain, state.preset === 'star' ? 1 : 0);
   }
 
   /* ---- BOV 원샷 ---- */
