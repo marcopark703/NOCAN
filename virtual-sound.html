@@ -125,6 +125,19 @@ button{font:inherit;color:inherit}
 .p-media{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#080A10;border-bottom:1px solid var(--line)}
 .p-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease,opacity .25s ease;opacity:.86}
 .preset-btn:hover .p-media img,.preset-btn.selected .p-media img{opacity:1;transform:scale(1.03)}
+.p-icon{
+  position:absolute;top:9px;left:9px;z-index:2;
+  width:28px;height:28px;border-radius:8px;
+  display:grid;place-items:center;
+  background:rgba(9,11,16,.72);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+  border:1px solid rgba(255,255,255,.14);
+  color:var(--text);
+  transition:border-color .18s,color .18s,background .18s;
+}
+.preset-btn.selected .p-icon{border-color:var(--accent);color:var(--accent-soft);background:rgba(15,24,42,.82)}
+.p-icon svg{width:15px;height:15px;display:block}
 .p-body{display:flex;flex-direction:column;gap:3px;width:100%;padding:11px 12px 12px}
 .p-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
 .p-num{font:9.5px var(--mono);letter-spacing:.08em;color:var(--dim)}
@@ -284,7 +297,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
 <main class="app">
   <nav class="topbar" aria-label="상위 페이지">
     <a class="back-link" href="./"><span>←</span>NOCAN으로 돌아가기</a>
-    <span class="top-meta">LAB · v0.3</span>
+    <span class="top-meta">LAB · v0.4</span>
   </nav>
 
   <header class="hero">
@@ -302,7 +315,10 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     </div>
     <div class="preset-row" id="presetRow" role="group" aria-label="프리셋 선택">
       <button class="preset-btn selected" type="button" data-preset="glide" aria-pressed="true">
-        <span class="p-media"><img src="./assets/preset-glide.jpg" alt="전기 스포츠 세단 실루엣" loading="eager"></span>
+        <span class="p-media">
+          <span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 16c3.5-8 7-8 10.5 0S18.5 8 21 8"/><path d="M3 20h18" opacity=".4"/></svg></span>
+          <img src="./assets/preset-glide.jpg" alt="전기 스포츠 세단 실루엣" loading="eager">
+        </span>
         <span class="p-body">
           <span class="p-top"><span class="p-num">01</span><span class="p-tag">EV GLIDE <span class="p-check" aria-hidden="true">✓</span></span></span>
           <b class="p-name">Electric Glide</b>
@@ -310,7 +326,10 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
         </span>
       </button>
       <button class="preset-btn" type="button" data-preset="future" aria-pressed="false">
-        <span class="p-media"><img src="./assets/preset-synth.jpg" alt="미래형 콘셉트 쿠페" loading="eager"></span>
+        <span class="p-media">
+          <span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 21 12 12 21 3 12 12 3"/><circle cx="12" cy="12" r="2.6"/></svg></span>
+          <img src="./assets/preset-synth.jpg" alt="미래형 콘셉트 쿠페" loading="eager">
+        </span>
         <span class="p-body">
           <span class="p-top"><span class="p-num">02</span><span class="p-tag">SF CHORD <span class="p-check" aria-hidden="true">✓</span></span></span>
           <b class="p-name">Future Synth</b>
@@ -318,19 +337,25 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
         </span>
       </button>
       <button class="preset-btn" type="button" data-preset="turbo" aria-pressed="false">
-        <span class="p-media"><img src="./assets/preset-turbo.jpg" alt="티타늄 터보 임펠러" loading="eager"></span>
+        <span class="p-media">
+          <span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4a5 5 0 0 1 4 3"/><path d="M20 12a5 5 0 0 1-3 4"/><path d="M12 20a5 5 0 0 1-4-3"/><path d="M4 12a5 5 0 0 1 3-4"/></svg></span>
+          <img src="./assets/preset-turbo.jpg" alt="티타늄 터보 임펠러" loading="eager">
+        </span>
         <span class="p-body">
           <span class="p-top"><span class="p-num">03</span><span class="p-tag">TURBO + BOV <span class="p-check" aria-hidden="true">✓</span></span></span>
           <b class="p-name">Turbo &amp; BOV</b>
           <small class="p-sub">0.35~1.0 bar 실주행 터빈 + BOV</small>
         </span>
       </button>
-      <button class="preset-btn" type="button" data-preset="star" aria-pressed="false">
-        <span class="p-media"><img src="./assets/preset-star.jpg" alt="우주선 이온 엔진" loading="eager"></span>
+      <button class="preset-btn" type="button" data-preset="iconic" aria-pressed="false">
+        <span class="p-media">
+          <span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 18V10"/><path d="M9.5 18V5"/><path d="M14.5 18V8"/><path d="M19 18V12"/></svg></span>
+          <img src="./assets/preset-iconic.jpg" alt="시네마틱 전기 그랜드 투어러" loading="eager">
+        </span>
         <span class="p-body">
-          <span class="p-top"><span class="p-num">04</span><span class="p-tag">WARP DRIVE <span class="p-check" aria-hidden="true">✓</span></span></span>
-          <b class="p-name">Star Cruiser</b>
-          <small class="p-sub">우주선 맥동 + 이온 추진 윙—</small>
+          <span class="p-top"><span class="p-num">04</span><span class="p-tag">ICONIC SCORE <span class="p-check" aria-hidden="true">✓</span></span></span>
+          <b class="p-name">Iconic Score</b>
+          <small class="p-sub">한스 짐머 결 · 영화 음악풍 웅장한 패드</small>
         </span>
       </button>
     </div>
@@ -418,7 +443,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
   </div>
 
   <footer class="foot">
-    <span>NOCAN · VIRTUAL DRIVE SOUND LAB v0.3</span>
+    <span>NOCAN · VIRTUAL DRIVE SOUND LAB v0.4</span>
     <span>테스트 전용 · 운전 중 조작 금지</span>
   </footer>
 </main>
@@ -464,8 +489,8 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     turbo: {
       desc: '실주행 부스트 기준(0.35~1.0 bar)으로 재조정한 터빈 휘슬 + BOV. 가속으로 0.4 bar 이상 오른 뒤 페달을 떼면 BOV(치이이익—)가 자동으로 터집니다.'
     },
-    star: {
-      desc: 'Future Synth(선명한 톱니 화음)와 달리 톱니파·노이즈를 모두 뺀 우주선 워프 사운드. 낮은 이온 추진 맥동(1.8~5.2Hz)과 디튠 사인 코러스 공명, 가속 시 고역으로 살짝 열리는 유리빛 여운으로 비행 감각을 냅니다.'
+    iconic: {
+      desc: '한스 짐머 × BMW IconicSounds 결의 영화 음악풍 패드. 노이즈·날카로운 톱니파를 빼고, 따뜻한 저역 첼로/브라스 느낌의 디튠 서스펜디드 화음이 LOAD 75~95% 가속에 맞춰 웅장하게 펼쳐집니다.'
     }
   };
 
@@ -499,7 +524,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
 
   /* ================= 오디오 엔진 ================= */
   let ctx = null, master = null, limiter = null, analyser = null, bovBus = null;
-  let glide = null, fut = null, tur = null, star = null;
+  let glide = null, fut = null, tur = null, iconic = null;
   let whiteBuf = null, brownBuf = null, burstBuf = null;
   let timeData = null;
 
@@ -624,45 +649,34 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     tur = { bus, engLP, engGain, bp, whineNoise, sineGain, whistles };
   }
 
-  // 4) Star Cruiser — 톱니파·노이즈 0%, 우주선 이온 엔진 맥동(LFO) + 디튠 사인 코러스 + 워프 쉬머
-  function buildStar() {
+  // 4) Iconic Score — 한스 짐머 × BMW 결, 따뜻한 영화 음악풍 서스펜디드 화음 패드 (첼로+브라스 필터 스웰)
+  function buildIconic() {
     const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
     const out = ctx.createGain(); out.gain.value = 0; out.connect(bus);
 
-    // 저역 이온 맥동 (호버링 추진감)
-    const subA = ctx.createOscillator(); subA.type = 'sine'; subA.frequency.value = 46;
-    const subB = ctx.createOscillator(); subB.type = 'sine'; subB.frequency.value = 46; subB.detune.value = 9;
-    const subMix = ctx.createGain(); subMix.gain.value = 0.55;
-    const pulseGate = ctx.createGain(); pulseGate.gain.value = 0.85;
-    const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 2.0;
-    const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.28;
-    lfo.connect(lfoAmt); lfoAmt.connect(pulseGate.gain);
-    subA.connect(subMix); subB.connect(subMix);
-    subMix.connect(pulseGate); pulseGate.connect(out);
+    // 웅장한 저역~중역 로우패스 (가속 시 영화 브라스처럼 부드럽게 열림)
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; lp.Q.value = 0.85;
+    lp.connect(out);
 
-    // 중역 코러스 워프 공명 (디튠 트라이앵글/사인 3중주)
-    const warpLP = ctx.createBiquadFilter(); warpLP.type = 'lowpass'; warpLP.frequency.value = 560; warpLP.Q.value = 2.2;
-    const warpGain = ctx.createGain(); warpGain.gain.value = 0.0;
-    const wDefs = [
-      ['triangle', 2.0, 0.22, -11],
-      ['sine', 2.0, 0.26, 11],
-      ['sine', 3.0, 0.14, 0]
+    // 따뜻한 서스펜디드 코드(루트·5도·옥타브·9도) — 디튠 트라이앵글 & 사인으로 현악/브라스 앙상블 느낌
+    const defs = [
+      ['sine', 1.0, 0.42, 0],
+      ['triangle', 1.0, 0.24, -8],
+      ['triangle', 1.0, 0.24, 8],
+      ['triangle', 1.5, 0.22, -6],   // 5도
+      ['sine', 2.0, 0.20, 6],        // 옥타브
+      ['triangle', 2.25, 0.14, 10],  // 9도 (cinematic sus2)
+      ['sine', 3.0, 0.08, -4]        // 12도 투명한 배음
     ];
-    const warpOscs = wDefs.map(([type, ratio, gain, cents]) => {
-      const o = ctx.createOscillator(); o.type = type; o.frequency.value = 92; o.detune.value = cents;
+    const voices = defs.map(([type, ratio, gain, cents]) => {
+      const o = ctx.createOscillator();
+      o.type = type; o.frequency.value = 65.4; o.detune.value = cents;
       const g = ctx.createGain(); g.gain.value = gain;
-      o.connect(g); g.connect(warpLP); o.start();
-      return { o, ratio };
+      o.connect(g); g.connect(lp); o.start();
+      return { o, ratio, g, baseGain: gain };
     });
-    warpLP.connect(warpGain); warpGain.connect(out);
 
-    // 가속 시 은은하게 열리는 고역 쉬머 (유리빛 공명)
-    const shimOsc = ctx.createOscillator(); shimOsc.type = 'sine'; shimOsc.frequency.value = 276;
-    const shimGain = ctx.createGain(); shimGain.gain.value = 0;
-    shimOsc.connect(shimGain); shimGain.connect(out);
-
-    subA.start(); subB.start(); lfo.start(); shimOsc.start();
-    star = { bus, out, subA, subB, lfo, lfoAmt, warpLP, warpGain, warpOscs, shimOsc, shimGain };
+    iconic = { bus, out, lp, voices };
   }
 
   function initAudio() {
@@ -686,7 +700,7 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     master.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
     bovBus.connect(master);
 
-    buildGlide(); buildFuture(); buildTurbo(); buildStar();
+    buildGlide(); buildFuture(); buildTurbo(); buildIconic();
     boostPrev = state.boost;
     bovArmed = state.boost >= 0.4;
     return true;
@@ -751,19 +765,17 @@ input[type=range]:disabled{opacity:.38;cursor:not-allowed}
     st(tur.engGain.gain, gate * (0.10 + 0.36 * rr + 0.14 * ln));
     st(tur.bus.gain, state.preset === 'turbo' ? 1 : 0);
 
-    // 4) Star Cruiser — 맥동 LFO 1.8Hz→5.2Hz, 디튠 코러스 워프 공명
-    const sf = 42 * Math.pow(2, rr * 1.15);
-    st(star.subA.frequency, sf);
-    st(star.subB.frequency, sf * 1.007);
-    st(star.lfo.frequency, 1.8 + rr * 2.2 + ln * 1.2);
-    st(star.lfoAmt.gain, 0.22 + 0.14 * ln);
-    for (const w of star.warpOscs) st(w.o.frequency, sf * w.ratio);
-    st(star.warpLP.frequency, 340 + 980 * ln + 380 * rr);
-    st(star.warpGain.gain, 0.22 + 0.56 * ln + 0.24 * rr);
-    st(star.shimOsc.frequency, sf * 6.0);
-    st(star.shimGain.gain, Math.pow(ln, 1.4) * (0.04 + 0.08 * rr));
-    st(star.out.gain, gate * (0.20 + 0.44 * rr + 0.36 * ln));
-    st(star.bus.gain, state.preset === 'star' ? 1 : 0);
+    // 4) Iconic Score — 한스 짐머 × BMW 결, RPM→완만한 피치 상승, LOAD→웅장한 서스펜디드 화음 스웰
+    const icf = 58 * Math.pow(2, rr * 0.92);
+    for (const v of iconic.voices) {
+      st(v.o.frequency, icf * v.ratio);
+      // 9도·12도 고역 배음은 가속 시(LOAD 높을 때) 활짝 펼쳐짐
+      const swell = v.ratio >= 2.0 ? (0.28 + 0.95 * ln) : (0.65 + 0.45 * ln);
+      st(v.g.gain, v.baseGain * swell);
+    }
+    st(iconic.lp.frequency, 220 + 1350 * Math.pow(ln, 1.1) + 280 * rr);
+    st(iconic.out.gain, gate * (0.20 + 0.46 * rr + 0.38 * ln));
+    st(iconic.bus.gain, state.preset === 'iconic' ? 1 : 0);
   }
 
   /* ---- BOV 원샷 ---- */
