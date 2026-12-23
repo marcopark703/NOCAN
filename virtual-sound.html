@@ -3,16 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0908">
-<meta name="description" content="NOCAN Virtual Drive Sound Lab — OBD2 연동 전 가상 사운드 튜닝 테스트 페이지">
+<meta name="theme-color" content="#06070A">
+<meta name="description" content="NOCAN Virtual Drive Sound Lab — 실주행 RPM/LOAD/BOOST 기반 EV·터보 가상 사운드 튜닝">
 <title>NOCAN · Virtual Drive Sound Lab</title>
 <link rel="icon" type="image/svg+xml" href="./nocan-icon.svg">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
 :root{
   color-scheme:dark;
-  --bg:#0b0908;--panel:#171310;--panel2:#211a15;--line:#40372e;--line2:#77716a;
-  --text:#f1ece5;--muted:#a69a8d;--green:#9ac7a3;--green2:#71977a;--gold:#b89a78;--gold2:#d8b58c;
+  /* Golden rule: chosen hero base on main panels (#0F1117), deeper frame behind (#06070A) */
+  --bg:#06070A;
+  --panel:#0F1117;
+  --surface:#13161E;
+  --surface-hi:#171B26;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.18);
+  --text:#F0F4FA;
+  --muted:#95A0B3;
+  --dim:#5E687A;
+  --accent:#4DA3FF;
+  --accent-soft:#8CC7FF;
+  --accent-glow:rgba(77,163,255,.28);
+  --ok:#3BD69E;
+  --warn:#F2B84B;
   --mono:'DM Mono',monospace;
 }
 *{box-sizing:border-box}
@@ -20,97 +33,175 @@ html{min-height:100%;background:var(--bg)}
 body{
   margin:0;min-height:100vh;color:var(--text);
   font-family:Manrope,'Noto Sans KR',sans-serif;
-  background:
-    radial-gradient(ellipse at 82% 8%,#26352a 0,transparent 34%),
-    radial-gradient(ellipse at 12% 45%,#241b15 0,transparent 42%),
-    var(--bg);
+  background:var(--bg);
   -webkit-text-size-adjust:100%;
   overflow-x:clip;
 }
 button{font:inherit;color:inherit}
-.app{width:min(100%,900px);margin:0 auto;padding:0 20px 40px;overflow-x:clip}
-@media (orientation:landscape){.app{max-width:1200px;padding-left:35px;padding-right:35px}}
+.app{width:min(100%,940px);margin:0 auto;padding:0 20px 44px;overflow-x:clip}
+@media (orientation:landscape){.app{max-width:1180px;padding-left:32px;padding-right:32px}}
 
-/* ---- top nav + hero ---- */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;border-bottom:1px solid #ffffff12}
-.back-link{display:inline-flex;align-items:center;gap:9px;color:#e2d7c8;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:-.01em;padding:6px 12px 6px 6px;border:1px solid transparent;border-radius:999px;transition:border-color .18s,background .18s}
-.back-link span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1d1711;font-size:17px;font-weight:600;line-height:1}
-.back-link:hover,.back-link:focus-visible{border-color:#4a4035;background:#171310;outline:none}
-.top-meta{font:9px var(--mono);letter-spacing:.14em;color:#8b7d6f;white-space:nowrap}
-.hero{padding:22px 2px 16px}
-.eyebrow{font:9px var(--mono);letter-spacing:.16em;color:#a58b6e;text-transform:uppercase}
-.hero h1{font-size:clamp(27px,6.4vw,44px);line-height:1.14;letter-spacing:-.055em;margin:10px 0 8px;font-weight:800;overflow-wrap:break-word}
-.hero .sub{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}
-.hero .sub b{color:var(--green);font-weight:600}
+/* ---- topbar (Apple Liquid Glass 1-layer) ---- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:58px;margin:0 -20px;padding:0 20px;
+  background:rgba(6,7,10,.76);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(22px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,.09);
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.55);
+}
+@media (orientation:landscape){.topbar{margin:0 -32px;padding:0 32px}}
+.back-link{
+  display:inline-flex;align-items:center;gap:9px;
+  color:var(--text);text-decoration:none;font-size:13px;font-weight:700;letter-spacing:-.01em;
+  padding:5px 12px 5px 5px;border:1px solid transparent;border-radius:999px;
+  transition:border-color .18s,background .18s;
+}
+.back-link span{
+  display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  background:var(--accent);color:#04101E;font-size:15px;font-weight:700;line-height:1;
+}
+.back-link:hover,.back-link:focus-visible{border-color:var(--line-strong);background:var(--surface);outline:none}
+.top-meta{font:10px var(--mono);letter-spacing:.12em;color:var(--dim);white-space:nowrap}
 
-/* ---- panels ---- */
-.panel{background:linear-gradient(150deg,#1a1511,#13100d);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 14px 34px #0004;min-width:0}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.section-head h2{font-size:16px;letter-spacing:-.03em;margin:4px 0 0;font-weight:700}
-.status{display:inline-flex;align-items:center;gap:6px;font:9px var(--mono);letter-spacing:.1em;color:#a3948a;border:1px solid var(--line);background:#14110e;border-radius:999px;padding:6px 10px;white-space:nowrap;flex:none}
-.status i{width:6px;height:6px;border-radius:50%;background:#6d6055;display:inline-block;flex:none}
-.status.live{color:#bfe0c4;border-color:#47624c}
-.status.live i{background:var(--green);box-shadow:0 0 8px #9ac7a366}
-.status.pending{color:#d8b58c;border-color:#5e4c39}
-.status.pending i{background:var(--gold);box-shadow:0 0 8px #b89a7866}
+/* ---- slim hero ---- */
+.hero{padding:20px 2px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px}
+.eyebrow{font:10px var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.hero h1{font-size:clamp(24px,5.4vw,34px);line-height:1.15;letter-spacing:-.04em;margin:4px 0 0;font-weight:800}
+.hero .sub{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.hero .sub b{color:var(--accent-soft);font-weight:600}
+
+/* ---- solid main panels (hero base color #0F1117) ---- */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  margin:0 0 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  min-width:0;
+}
+/* Floating control bar: 1-layer Apple Liquid Glass */
+.panel-power{
+  background:rgba(15,17,23,.74);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 18px 42px -24px rgba(0,0,0,.9);
+}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.section-head h2{font-size:15.5px;letter-spacing:-.025em;margin:3px 0 0;font-weight:700}
+.status{
+  display:inline-flex;align-items:center;gap:6px;
+  font:10px var(--mono);letter-spacing:.1em;color:var(--muted);
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:999px;padding:5px 10px;white-space:nowrap;flex:none;
+}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--dim);display:inline-block;flex:none}
+.status.live{color:#B7F5DC;border-color:rgba(59,214,158,.4)}
+.status.live i{background:var(--ok);box-shadow:0 0 8px rgba(59,214,158,.7)}
+.status.pending{color:#FFE2A4;border-color:rgba(242,184,75,.38)}
+.status.pending i{background:var(--warn);box-shadow:0 0 8px rgba(242,184,75,.55)}
 
 /* ---- presets ---- */
-.preset-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.preset-btn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-width:0;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#1b1511;cursor:pointer;transition:border-color .18s,background .18s,transform .12s}
-.preset-btn:hover{border-color:#8b7c6c}
-.preset-btn:active{transform:scale(.992)}
-.preset-btn.selected{border-color:var(--gold);background:linear-gradient(140deg,#27201a,#171310);box-shadow:0 0 0 1px #b89a7826,0 8px 22px #0004}
-.preset-btn:focus-visible{outline:2px solid #d5c6b2;outline-offset:2px}
+.preset-row{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.preset-btn{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+  width:100%;min-width:0;text-align:left;padding:14px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  cursor:pointer;transition:border-color .18s,background .18s,transform .12s,box-shadow .18s;
+}
+.preset-btn:hover{border-color:var(--line-strong)}
+.preset-btn:active{transform:scale(.993)}
+.preset-btn.selected{
+  border-color:var(--accent);
+  background:var(--surface-hi);
+  box-shadow:inset 0 1px 0 rgba(77,163,255,.35), 0 0 0 1px rgba(77,163,255,.5);
+}
+.preset-btn:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
 .p-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
-.p-num{font:10px var(--mono);letter-spacing:.08em;color:#a69a8d}
-.p-tag{display:inline-flex;align-items:center;gap:5px;font:8px var(--mono);letter-spacing:.12em;color:#889a84}
-.preset-btn.selected .p-tag{color:#c3dfc5}
-.p-check{font-size:10px;color:var(--green);opacity:0;transition:opacity .18s}
+.p-num{font:10px var(--mono);letter-spacing:.08em;color:var(--dim)}
+.p-tag{display:inline-flex;align-items:center;gap:5px;font:9px var(--mono);letter-spacing:.1em;color:var(--dim)}
+.preset-btn.selected .p-tag{color:var(--accent-soft)}
+.p-check{font-size:11px;color:var(--accent);opacity:0;transition:opacity .18s}
 .preset-btn.selected .p-check{opacity:1}
-.p-name{font-size:15px;font-weight:700;letter-spacing:-.02em}
-.p-sub{font-size:10px;color:#9a8d80;line-height:1.45}
-.preset-desc{margin:11px 2px 0;font-size:11.5px;line-height:1.65;color:#ab9d8f;min-height:3.4em}
+.p-name{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
+.p-sub{font-size:11px;color:var(--muted);line-height:1.45}
+.preset-desc{margin:12px 2px 0;font-size:12px;line-height:1.65;color:var(--muted);min-height:2.8em}
 @media (min-width:640px){
   .preset-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .preset-btn{padding:14px}
 }
 
 /* ---- power + volume + idle mute ---- */
 .power-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.power-btn{display:flex;align-items:center;gap:10px;padding:8px 15px 8px 9px;border:1px solid #5c4f42;border-radius:14px;background:#1d1712;cursor:pointer;flex:0 0 auto;transition:border-color .18s,background .18s}
-.power-btn:hover{border-color:#8b7c6c}
-.power-btn:focus-visible{outline:2px solid #d5c6b2;outline-offset:2px}
-.power-dot{width:36px;height:36px;border-radius:50%;border:1px solid #6d5c4b;display:grid;place-items:center;color:#a3937f;background:#14100d;transition:background .2s,color .2s,box-shadow .2s,border-color .2s}
+.power-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 16px 8px 9px;border:1px solid var(--line-strong);
+  border-radius:999px;background:var(--surface);cursor:pointer;flex:0 0 auto;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.power-btn:hover{border-color:rgba(255,255,255,.32)}
+.power-btn:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
+.power-dot{
+  width:36px;height:36px;border-radius:50%;
+  border:1px solid var(--line-strong);display:grid;place-items:center;
+  color:var(--muted);background:#0A0C12;
+  transition:background .2s,color .2s,box-shadow .2s,border-color .2s;
+}
 .power-btn b{display:block;font-size:13px;letter-spacing:-.01em}
-.power-btn small{display:block;font:9px var(--mono);letter-spacing:.14em;color:#9b8e80;margin-top:2px}
-.power-btn.on{border-color:#587a5d;background:linear-gradient(120deg,#1c2a20,#161a15)}
-.power-btn.on .power-dot{background:var(--green);border-color:var(--green);color:#0f1a12;box-shadow:0 0 22px #9ac7a355}
-.power-btn.on small{color:#b7d8bc}
-.vol-block{flex:1 1 170px;min-width:0}
+.power-btn small{display:block;font:9px var(--mono);letter-spacing:.14em;color:var(--dim);margin-top:2px}
+.power-btn.on{border-color:rgba(77,163,255,.65);background:#121A2B}
+.power-btn.on .power-dot{
+  background:var(--accent);border-color:var(--accent);color:#04101E;
+  box-shadow:0 0 22px var(--accent-glow);
+}
+.power-btn.on small{color:var(--accent-soft)}
+.vol-block{flex:1 1 180px;min-width:0}
 .range-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.range-head label{font:10px var(--mono);letter-spacing:.14em;color:#b3a596}
-.range-head output{font:500 14px var(--mono);color:#f1ece5;white-space:nowrap}
-.range-scale{display:flex;justify-content:space-between;font:9px var(--mono);color:#7a6d60;margin-top:-3px}
+.range-head label{font:10px var(--mono);letter-spacing:.14em;color:var(--muted)}
+.range-head output{font:500 14px var(--mono);color:var(--text);white-space:nowrap}
+.range-scale{display:flex;justify-content:space-between;font:9px var(--mono);color:var(--dim);margin-top:-2px}
 
-input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:30px;margin:0;background:transparent;cursor:pointer;--p:50%}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) 0 var(--p),#493f35 var(--p) 100%)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--gold2);border:2px solid #1a1410;box-shadow:0 0 0 3px #b89a7826,0 3px 10px #0006}
-input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:#493f35}
-input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--gold)}
-input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold2);border:2px solid #1a1410}
-input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;border-radius:10px}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) 0 var(--p),rgba(255,255,255,.12) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#FFFFFF;border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(77,163,255,.18),0 2px 8px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.12)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#FFFFFF;border:2px solid var(--accent)}
+input[type=range]:focus-visible{outline:2px solid var(--accent-soft);outline-offset:4px;border-radius:10px}
+input[type=range]:disabled{opacity:.38;cursor:not-allowed}
 
-.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff10}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:14px;padding-top:13px;border-top:1px solid var(--line);
+}
 .toggle-copy{min-width:0}
 .toggle-copy b{display:block;font-size:13px;letter-spacing:-.02em}
-.toggle-copy small{display:block;font-size:10px;color:#9a8d80;line-height:1.5;margin-top:3px}
-.switch{width:48px;height:28px;padding:4px;flex:none;border:0;border-radius:20px;background:#3d342c;cursor:pointer;transition:background .2s}
-.switch i{display:block;width:20px;height:20px;border-radius:50%;background:#a99c8d;transition:transform .2s,background .2s}
-.switch.on{background:#5a8a67}
+.toggle-copy small{display:block;font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px}
+.switch{width:46px;height:26px;padding:3px;flex:none;border:0;border-radius:20px;background:rgba(255,255,255,.14);cursor:pointer;transition:background .2s}
+.switch i{display:block;width:20px;height:20px;border-radius:50%;background:#BFC7D5;transition:transform .2s,background .2s}
+.switch.on{background:var(--accent)}
 .switch.on i{transform:translateX(20px);background:#fff}
-.switch:focus-visible{outline:2px solid #d5c6b2;outline-offset:3px}
+.switch:focus-visible{outline:2px solid var(--accent-soft);outline-offset:3px}
 
-/* ---- main grid: controls / visual ---- */
+/* ---- vehicle profile chips ---- */
+.profile-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{
+  font-size:12px;font-weight:600;line-height:1;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:999px;padding:9px 14px;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.chip:hover{border-color:var(--line-strong);color:var(--text)}
+.chip[aria-pressed="true"]{
+  background:#121A2B;border-color:var(--accent);color:#EAF3FF;
+  box-shadow:inset 0 1px 0 rgba(77,163,255,.32);
+}
+
+/* ---- main grid ---- */
 .main-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 @media (min-width:900px){
   .main-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;align-items:start}
@@ -118,64 +209,83 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   .panel-visual{grid-column:2;grid-row:1;margin-bottom:0}
 }
 
-/* ---- controls ---- */
-.ctl{padding:11px 0 8px;border-top:1px solid #ffffff0f}
+.ctl{padding:11px 0 8px;border-top:1px solid var(--line)}
 .ctl:first-of-type{border-top:0;padding-top:2px}
-.ctl .range-head label{font-size:11px;letter-spacing:.16em;color:#c6b7a5}
+.ctl.is-disabled{opacity:.42}
+.ctl .range-head label{font-size:11px;letter-spacing:.14em;color:var(--muted)}
 .ctl .range-head output{font-size:16px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{border:1px solid transparent;border-radius:12px;padding:14px 14px;font:700 13px Manrope,'Noto Sans KR',sans-serif;letter-spacing:-.02em;cursor:pointer;transition:filter .15s,background .2s,border-color .2s}
-.btn.primary{flex:1 1 230px;background:linear-gradient(120deg,#b89a78,#cbaa82);color:#1b140d;box-shadow:0 8px 22px #b89a7826}
-.btn.primary:hover{filter:brightness(1.06)}
-.btn.primary.running{background:linear-gradient(120deg,#8fbe9b,#74a883);color:#0f1a12}
-.btn.primary.release{background:linear-gradient(120deg,#e2b681,#d49c66);color:#1d140a}
-.btn.ghost{flex:1 1 110px;background:#1d1712;border-color:#5c4f42;color:#e9dfd2}
-.btn.ghost:hover{border-color:#8b7c6c}
-.btn:disabled{cursor:default;opacity:.85}
-.btn:focus-visible{outline:2px solid #d5c6b2;outline-offset:3px}
-.hint{margin:12px 0 0;font-size:10px;line-height:1.6;color:#857769}
-.hint code{font:10px var(--mono);color:#b3a596}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{
+  border:1px solid transparent;border-radius:12px;padding:13px 14px;
+  font:700 13px Manrope,'Noto Sans KR',sans-serif;letter-spacing:-.02em;
+  cursor:pointer;transition:filter .15s,background .2s,border-color .2s;
+}
+.btn.primary{
+  flex:1 1 230px;background:var(--accent);color:#04101E;
+  box-shadow:0 8px 24px -10px var(--accent-glow);
+}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.primary.running{background:var(--ok);color:#041A12}
+.btn.primary.release{background:var(--warn);color:#1B1304}
+.btn.ghost{flex:1 1 110px;background:var(--surface);border-color:var(--line-strong);color:var(--text)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.32)}
+.btn:disabled{cursor:default;opacity:.82}
+.btn:focus-visible{outline:2px solid var(--accent-soft);outline-offset:3px}
+.hint{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--dim)}
+.hint code{font:10.5px var(--mono);color:var(--muted)}
 
-/* ---- visual ---- */
-.level-row{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
-.level-row .lbl{font:9px var(--mono);letter-spacing:.14em;color:#9a8d80;flex:none}
-.level-track{flex:1;min-width:0;height:8px;border-radius:8px;background:#241e18;border:1px solid #3a3129;overflow:hidden}
-.level-fill{width:100%;height:100%;background:linear-gradient(90deg,#71977a,#9ac7a3 68%,#d8b58c);transform-origin:left center;transform:scaleX(0);transition:transform .08s linear;will-change:transform}
-.level-row b{font:500 11px var(--mono);color:#e5d9c8;min-width:50px;text-align:right;flex:none}
-#scope{display:block;width:100%;max-width:100%;height:120px;border-radius:12px;border:1px solid #2e2720;background:#0f0c0a}
-@media (min-width:900px){#scope{height:150px}}
-.bov-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:24px}
-.bov-flash{font:500 9px var(--mono);letter-spacing:.14em;padding:5px 9px;border-radius:999px;border:1px solid #4a3f35;color:#8b7d6f;transition:background .12s,color .12s,border-color .12s,box-shadow .12s;flex:none}
-.bov-flash.on{border-color:#e2b681;background:#e2b681;color:#1b140d;box-shadow:0 0 20px #e2b68166}
-.mute-note{font-size:10px;line-height:1.4;color:#c8ad84;text-align:right;min-width:0}
-.visual-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff0f;font:9px var(--mono);letter-spacing:.08em;color:#7c6f62}
-.visual-foot b{color:#b7a591;font-weight:400}
+/* ---- visualizer ---- */
+.level-row{display:flex;align-items:center;gap:10px;margin:2px 0 11px}
+.level-row .lbl{font:9.5px var(--mono);letter-spacing:.14em;color:var(--dim);flex:none}
+.level-track{flex:1;min-width:0;height:7px;border-radius:8px;background:#080A0F;border:1px solid var(--line);overflow:hidden}
+.level-fill{width:100%;height:100%;background:linear-gradient(90deg,#2C6EC7,var(--accent) 68%,var(--accent-soft));transform-origin:left center;transform:scaleX(0);transition:transform .08s linear;will-change:transform}
+.level-row b{font:500 11px var(--mono);color:var(--text);min-width:50px;text-align:right;flex:none}
+#scope{display:block;width:100%;max-width:100%;height:132px;border-radius:12px;border:1px solid var(--line);background:#07090E}
+@media (min-width:900px){#scope{height:164px}}
+.bov-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px;min-height:24px}
+.bov-flash{
+  font:500 9.5px var(--mono);letter-spacing:.12em;padding:5px 10px;
+  border-radius:999px;border:1px solid var(--line-strong);color:var(--dim);
+  transition:background .12s,color .12s,border-color .12s,box-shadow .12s;flex:none;
+}
+.bov-flash.on{border-color:var(--accent);background:var(--accent);color:#04101E;box-shadow:0 0 20px var(--accent-glow)}
+.mute-note{font-size:10.5px;line-height:1.4;color:var(--accent-soft);text-align:right;min-width:0}
+.visual-foot{
+  display:flex;justify-content:space-between;gap:8px;
+  margin-top:11px;padding-top:10px;border-top:1px solid var(--line);
+  font:9.5px var(--mono);letter-spacing:.08em;color:var(--dim);
+}
+.visual-foot b{color:var(--muted);font-weight:400}
 
-.foot{margin-top:18px;padding:12px 2px 0;border-top:1px solid #ffffff10;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:9px var(--mono);letter-spacing:.08em;color:#7c6f62}
+.foot{
+  margin-top:18px;padding:12px 2px 0;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font:9.5px var(--mono);letter-spacing:.08em;color:var(--dim);
+}
 
-@media (max-width:400px){
+@media (max-width:420px){
   .app{padding-left:14px;padding-right:14px}
-  .panel{padding:13px;border-radius:16px}
-  .hero{padding-top:18px}
-  .top-meta{font-size:8px}
+  .topbar{margin:0 -14px;padding:0 14px}
+  .panel{padding:14px;border-radius:16px}
+  .top-meta{font-size:9px}
   .level-row b{min-width:42px}
 }
-@media (prefers-reduced-motion:reduce){
-  *{transition:none!important}
-}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main class="app">
   <nav class="topbar" aria-label="상위 페이지">
     <a class="back-link" href="./"><span>←</span>NOCAN으로 돌아가기</a>
-    <span class="top-meta">LAB · TEST BUILD</span>
+    <span class="top-meta">LAB · v0.2</span>
   </nav>
 
   <header class="hero">
-    <div class="eyebrow">NOCAN LAB · VIRTUAL DRIVE SOUND</div>
-    <h1>Virtual Drive Sound Lab</h1>
-    <p class="sub"><b>테스트용</b> · OBD2 연동 전 사운드 튜닝</p>
+    <div>
+      <div class="eyebrow">NOCAN LAB · VIRTUAL DRIVE SOUND</div>
+      <h1>Virtual Drive Sound Lab</h1>
+    </div>
+    <p class="sub"><b>실주행 구간 튜닝</b> · OBD2 연동 전 테스트</p>
   </header>
 
   <section class="panel panel-presets" aria-label="음색 프리셋">
@@ -184,23 +294,23 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
       <span class="top-meta">WEB AUDIO · 0 FILES</span>
     </div>
     <div class="preset-row" id="presetRow" role="group" aria-label="프리셋 선택">
-      <button class="preset-btn selected" type="button" data-preset="future" aria-pressed="true">
-        <span class="p-top"><span class="p-num">01</span><span class="p-tag">EV / SF CHORD <span class="p-check" aria-hidden="true">✓</span></span></span>
+      <button class="preset-btn selected" type="button" data-preset="glide" aria-pressed="true">
+        <span class="p-top"><span class="p-num">01</span><span class="p-tag">SHEPARD · EV <span class="p-check" aria-hidden="true">✓</span></span></span>
+        <b class="p-name">Electric Glide</b>
+        <small class="p-sub">노이즈 0% · BMW/타이칸 결 맑은 모터 상승감</small>
+      </button>
+      <button class="preset-btn" type="button" data-preset="future" aria-pressed="false">
+        <span class="p-top"><span class="p-num">02</span><span class="p-tag">EV / SF CHORD <span class="p-check" aria-hidden="true">✓</span></span></span>
         <b class="p-name">Future Synth</b>
         <small class="p-sub">5도 화음 신스 · RPM→피치, LOAD→로우패스</small>
       </button>
       <button class="preset-btn" type="button" data-preset="turbo" aria-pressed="false">
-        <span class="p-top"><span class="p-num">02</span><span class="p-tag">TURBINE + BOV <span class="p-check" aria-hidden="true">✓</span></span></span>
+        <span class="p-top"><span class="p-num">03</span><span class="p-tag">TURBINE + BOV <span class="p-check" aria-hidden="true">✓</span></span></span>
         <b class="p-name">Turbo &amp; BOV</b>
-        <small class="p-sub">터빈 휘슬 + BOOST 급하강 시 BOV 자동 방출</small>
-      </button>
-      <button class="preset-btn" type="button" data-preset="deep" aria-pressed="false">
-        <span class="p-top"><span class="p-num">03</span><span class="p-tag">LOW DRONE <span class="p-check" aria-hidden="true">✓</span></span></span>
-        <b class="p-name">Deep Turbine</b>
-        <small class="p-sub">낮고 묵직한 저역 드론 + 부드러운 공기 질감</small>
+        <small class="p-sub">0.35~1.0 bar 실주행 부스트 터빈 + BOV 방출</small>
       </button>
     </div>
-    <p class="preset-desc" id="presetDesc">EV·SF 느낌의 묵직한 5도 화음 신스.</p>
+    <p class="preset-desc" id="presetDesc"></p>
   </section>
 
   <section class="panel panel-power" aria-label="전원과 마스터 볼륨">
@@ -219,7 +329,7 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     <div class="toggle-row">
       <div class="toggle-copy">
         <b>아이들(정차) 무음</b>
-        <small>RPM 850 부근(아이들·정차)에서 전체 출력을 0으로. 켜져 있으면 시동 상태에서 조용합니다.</small>
+        <small>RPM 850 부근(정차)에서 전체 출력을 0으로 내립니다.</small>
       </div>
       <button id="idleToggle" class="switch on" type="button" role="switch" aria-checked="true" aria-label="아이들 정차 무음"><i></i></button>
     </div>
@@ -241,7 +351,7 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
         <span id="bovFlash" class="bov-flash" aria-live="polite">BOV RELEASE</span>
         <span id="muteNote" class="mute-note"></span>
       </div>
-      <div class="visual-foot"><span>SMOOTH <b>140 ms</b></span><span>OBD2 CONNECTION <b>NOT LINKED</b></span></div>
+      <div class="visual-foot"><span>SMOOTH <b>140 ms</b></span><span id="profileFoot">PROFILE <b>DIESEL TURBO</b></span></div>
     </section>
 
     <section class="panel panel-controls" aria-label="차량 상태 시뮬레이션 컨트롤">
@@ -250,26 +360,32 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
         <span class="top-meta">10 Hz → SMOOTH</span>
       </div>
 
+      <div class="profile-row" role="group" aria-label="차종 프로필">
+        <button class="chip" type="button" data-profile="diesel" aria-pressed="true">디젤 터보 (700~2,200)</button>
+        <button class="chip" type="button" data-profile="gasTurbo" aria-pressed="false">가솔린 터보 (700~4,500)</button>
+        <button class="chip" type="button" data-profile="gasNA" aria-pressed="false">자연흡기 NA (부스트 없음)</button>
+      </div>
+
       <div class="ctl">
         <div class="range-head"><label for="rpmSlider">RPM</label><output id="rpmValue" for="rpmSlider">850 rpm</output></div>
-        <input id="rpmSlider" type="range" min="700" max="6500" step="10" value="850" aria-label="RPM">
-        <div class="range-scale"><span>700</span><span>6,500</span></div>
+        <input id="rpmSlider" type="range" min="700" max="2200" step="10" value="850" aria-label="RPM">
+        <div class="range-scale"><span id="rpmMin">700</span><span id="rpmMax">2,200</span></div>
       </div>
 
       <div class="ctl">
-        <div class="range-head"><label for="loadSlider">LOAD</label><output id="loadValue" for="loadSlider">15%</output></div>
-        <input id="loadSlider" type="range" min="0" max="100" step="1" value="15" aria-label="엔진 부하">
-        <div class="range-scale"><span>0%</span><span>100%</span></div>
+        <div class="range-head"><label for="loadSlider">LOAD</label><output id="loadValue" for="loadSlider">20%</output></div>
+        <input id="loadSlider" type="range" min="0" max="100" step="1" value="20" aria-label="엔진 부하">
+        <div class="range-scale"><span>0% (항속)</span><span>80~95% (가속)</span></div>
       </div>
 
-      <div class="ctl">
-        <div class="range-head"><label for="boostSlider">BOOST</label><output id="boostValue" for="boostSlider">-0.30 bar</output></div>
-        <input id="boostSlider" type="range" min="-0.5" max="1.5" step="0.05" value="-0.3" aria-label="부스트 압력">
-        <div class="range-scale"><span>-0.5 bar</span><span>+1.5 bar</span></div>
+      <div class="ctl" id="boostCtl">
+        <div class="range-head"><label for="boostSlider">BOOST</label><output id="boostValue" for="boostSlider">0.00 bar</output></div>
+        <input id="boostSlider" type="range" min="-0.2" max="1.1" step="0.02" value="0" aria-label="부스트 압력">
+        <div class="range-scale"><span id="boostMin">-0.2 bar</span><span id="boostMax">+1.1 bar</span></div>
       </div>
 
       <div class="actions">
-        <button id="fullThrottle" class="btn primary" type="button">풀악셀 → 확 떼기 (BOV 테스트)</button>
+        <button id="fullThrottle" class="btn primary" type="button">실주행 가속 → 확 떼기</button>
         <button id="manualBov" class="btn ghost" type="button">수동 BOV 방출</button>
       </div>
 
@@ -278,7 +394,7 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   </div>
 
   <footer class="foot">
-    <span>NOCAN · VIRTUAL DRIVE SOUND LAB (TEST)</span>
+    <span>NOCAN · VIRTUAL DRIVE SOUND LAB v0.2</span>
     <span>테스트 전용 · 운전 중 조작 금지</span>
   </footer>
 </main>
@@ -290,28 +406,51 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const SMOOTH = 0.14; // 모든 살아있는 오디오 파라미터에 setTargetAtTime 140ms
+  const SMOOTH = 0.14;
+
+  /* 차종별 실주행 매핑 프로필 */
+  const PROFILES = {
+    diesel: {
+      label: 'DIESEL TURBO',
+      rpmMin: 700, rpmMax: 2200, idle: 800,
+      boostMin: -0.2, boostMax: 1.1, boostEnabled: true,
+      peakRpm: 1980, peakLoad: 92, peakBoost: 1.0, decelRpm: 1250
+    },
+    gasTurbo: {
+      label: 'GASOLINE TURBO',
+      rpmMin: 700, rpmMax: 4500, idle: 780,
+      boostMin: -0.5, boostMax: 1.2, boostEnabled: true,
+      peakRpm: 4200, peakLoad: 95, peakBoost: 1.05, decelRpm: 1900
+    },
+    gasNA: {
+      label: 'GASOLINE NA',
+      rpmMin: 700, rpmMax: 4500, idle: 750,
+      boostMin: 0, boostMax: 1.0, boostEnabled: false,
+      peakRpm: 4200, peakLoad: 95, peakBoost: 0, decelRpm: 1850
+    }
+  };
 
   const PRESETS = {
+    glide: {
+      desc: '노이즈를 완전히 뺀 EV/하이브리드 주행음. 옥타브로 겹친 4개의 맑은 사인파가 벨 커브로 순환(Shepard Tone)해 700~2,000rpm 구간에서도 끝없이 매끄럽게 상승하고, LOAD 80~95% 가속 시 따뜻한 중저역 공명이 두툼하게 붙습니다.'
+    },
     future: {
-      desc: 'EV·SF 느낌의 묵직한 5도 화음 신스. RPM이 피치를, LOAD가 로우패스 필터와 약한 새추레이션을 엽니다. 정차(아이들)에서는 조용합니다.'
+      desc: 'EV·SF 느낌의 묵직한 5도 화음 신스. RPM이 피치를, LOAD가 로우패스 필터와 약한 새추레이션을 엽니다. 실주행 RPM 구간에 맞춰 1,100~2,000rpm에서 선명하게 변화합니다.'
     },
     turbo: {
-      desc: 'BOOST가 오르면 고역 터빈 휘슬(밴드패스 노이즈 + 얇은 사인 휘슬)이 붙고, BOOST가 빠르게 떨어지면 BOV(치이이익—)가 자동으로 터집니다.'
-    },
-    deep: {
-      desc: '낮고 묵직한 저역 드론 위에 부드러운 공기 질감을 얹은 터빈 사운드. RPM·LOAD에 따라 밀도가 천천히 올라갑니다.'
+      desc: '실주행 부스트 기준(0.35~1.0 bar)으로 재조정한 터빈 휘슬 + BOV. 가속으로 0.4 bar 이상 오른 뒤 페달을 떼면 BOV(치이이익—)가 자동으로 터집니다.'
     }
   };
 
   const state = {
     power: false,
-    preset: 'future',
+    preset: 'glide',
+    profile: 'diesel',
     idleMute: true,
     volume: 0.7,
-    rpm: 850,
-    load: 15,
-    boost: -0.3
+    rpm: 800,
+    load: 20,
+    boost: 0
   };
 
   const el = {
@@ -322,16 +461,19 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     engineState: $('engineState'), engineText: $('engineText'),
     levelBar: $('levelBar'), levelValue: $('levelValue'), scope: $('scope'),
     bovFlash: $('bovFlash'), muteNote: $('muteNote'),
-    rpm: $('rpmSlider'), rpmValue: $('rpmValue'),
+    profileFoot: $('profileFoot'),
+    rpm: $('rpmSlider'), rpmValue: $('rpmValue'), rpmMin: $('rpmMin'), rpmMax: $('rpmMax'),
     load: $('loadSlider'), loadValue: $('loadValue'),
-    boost: $('boostSlider'), boostValue: $('boostValue'),
+    boostCtl: $('boostCtl'), boost: $('boostSlider'), boostValue: $('boostValue'), boostMin: $('boostMin'), boostMax: $('boostMax'),
     fullThrottle: $('fullThrottle'), manualBov: $('manualBov')
   };
 
+  const prof = () => PROFILES[state.profile];
+
   /* ================= 오디오 엔진 ================= */
   let ctx = null, master = null, limiter = null, analyser = null, bovBus = null;
-  let fut = null, tur = null, deep = null;
-  let whiteBuf = null, pinkBuf = null, brownBuf = null, burstBuf = null;
+  let glide = null, fut = null, tur = null;
+  let whiteBuf = null, brownBuf = null, burstBuf = null;
   let timeData = null;
 
   function createNoiseBuffer(type, seconds) {
@@ -339,30 +481,16 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     const len = Math.floor(sr * seconds);
     const buf = ctx.createBuffer(1, len, sr);
     const d = buf.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+    let last = 0;
     for (let i = 0; i < len; i++) {
       const w = Math.random() * 2 - 1;
-      if (type === 'white') {
-        d[i] = w;
-      } else if (type === 'pink') {
-        b0 = 0.99886 * b0 + w * 0.0555179;
-        b1 = 0.99332 * b1 + w * 0.0750759;
-        b2 = 0.96900 * b2 + w * 0.1538520;
-        b3 = 0.86650 * b3 + w * 0.3104856;
-        b4 = 0.55000 * b4 + w * 0.5329522;
-        b5 = -0.7616 * b5 - w * 0.0168980;
-        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
-        b6 = w * 0.115926;
-      } else {
-        last = (last + 0.02 * w) / 1.02;
-        d[i] = last * 3.5;
-      }
+      if (type === 'white') d[i] = w;
+      else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
     }
     let sum = 0;
     for (let i = 0; i < len; i++) sum += d[i] * d[i];
     const scale = 0.22 / (Math.sqrt(sum / len) || 1);
     for (let i = 0; i < len; i++) d[i] = clamp(d[i] * scale, -0.95, 0.95);
-    // 루프 이음새: 끝 120ms를 시작 구간과 크로스페이드
     const fade = Math.floor(sr * 0.12), start = len - fade;
     for (let i = 0; i < fade; i++) {
       const t = i / (fade - 1);
@@ -382,17 +510,50 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
 
   function noiseSource(buf) {
     const src = ctx.createBufferSource();
-    src.buffer = buf; src.loop = true;
-    src.start();
+    src.buffer = buf; src.loop = true; src.start();
     return src;
   }
 
-  // 1) Future Synth — 묵직한 5도 화음(루트·5도·옥타브·12도·2옥타브) + 로우패스 + 약한 새추레이션
+  // 1) Electric Glide — 노이즈 0%, BMW IconicSounds식 Shepard Tone + 타이칸식 2.2kHz 컷팅
+  function buildGlide() {
+    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(bus);
+
+    // 포르쉐 타이칸 철학: 치과 드릴·트램 같은 고역 성분 제거
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.7;
+    lp.connect(out);
+
+    // Shepard Tone 4옥타브 레이어 (55Hz ~ 880Hz 순환 + 가우시안 윈도우)
+    const layers = [0, 1, 2, 3].map(() => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine'; osc.frequency.value = 110;
+      const g = ctx.createGain(); g.gain.value = 0;
+      osc.connect(g); g.connect(lp); osc.start();
+      return { osc, g };
+    });
+
+    // 따뜻한 5도 모터 바디 (LOAD 70~95% 가속 시 묵직하게 밀어주는 느낌)
+    const bodyOsc = ctx.createOscillator();
+    bodyOsc.type = 'triangle'; bodyOsc.frequency.value = 82;
+    const bodySub = ctx.createOscillator();
+    bodySub.type = 'sine'; bodySub.frequency.value = 55;
+    const bodyLP = ctx.createBiquadFilter(); bodyLP.type = 'lowpass'; bodyLP.frequency.value = 320; bodyLP.Q.value = 1.0;
+    const bodyGain = ctx.createGain(); bodyGain.gain.value = 0;
+    const subGain = ctx.createGain(); subGain.gain.value = 0.45;
+    bodyOsc.connect(bodyLP); bodyLP.connect(bodyGain);
+    bodySub.connect(subGain); subGain.connect(bodyGain);
+    bodyGain.connect(out);
+    bodyOsc.start(); bodySub.start();
+
+    glide = { bus, out, lp, layers, bodyOsc, bodySub, bodyLP, bodyGain };
+  }
+
+  // 2) Future Synth — 묵직한 5도 화음 신스
   function buildFuture() {
     const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
     const out = ctx.createGain(); out.gain.value = 0; out.connect(bus);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = 1.1; lp.connect(out);
-    const shaper = ctx.createWaveShaper(); shaper.curve = saturationCurve(1.9); shaper.oversample = '2x'; shaper.connect(lp);
+    const shaper = ctx.createWaveShaper(); shaper.curve = saturationCurve(1.8); shaper.oversample = '2x'; shaper.connect(lp);
     const drive = ctx.createGain(); drive.gain.value = 1; drive.connect(shaper);
     const mix = ctx.createGain(); mix.gain.value = 0.5; mix.connect(drive);
 
@@ -414,51 +575,26 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     fut = { bus, out, lp, drive, mix, voices };
   }
 
-  // 2) Turbo & BOV — 저역 바디 + 밴드패스 노이즈 휘슬 + 얇은 사인 휘슬
+  // 3) Turbo & BOV — 실주행 부스트(0.35~1.0 bar) 터빈 휘슬
   function buildTurbo() {
     const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
 
-    const engLP = ctx.createBiquadFilter(); engLP.type = 'lowpass'; engLP.frequency.value = 320; engLP.Q.value = 0.8;
+    const engLP = ctx.createBiquadFilter(); engLP.type = 'lowpass'; engLP.frequency.value = 280; engLP.Q.value = 0.8;
     const engGain = ctx.createGain(); engGain.gain.value = 0;
     noiseSource(brownBuf).connect(engLP); engLP.connect(engGain); engGain.connect(bus);
 
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200; bp.Q.value = 1.5;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 1.6;
     const whineNoise = ctx.createGain(); whineNoise.gain.value = 0;
     noiseSource(whiteBuf).connect(bp); bp.connect(whineNoise); whineNoise.connect(bus);
 
     const sineGain = ctx.createGain(); sineGain.gain.value = 0; sineGain.connect(bus);
     const whistles = [0, 7].map((cents) => {
       const osc = ctx.createOscillator();
-      osc.type = 'sine'; osc.frequency.value = 1200; osc.detune.value = cents;
+      osc.type = 'sine'; osc.frequency.value = 1100; osc.detune.value = cents;
       osc.connect(sineGain); osc.start();
       return osc;
     });
     tur = { bus, engLP, engGain, bp, whineNoise, sineGain, whistles };
-  }
-
-  // 3) Deep Turbine — 저역 드론(샤우 + 5도 + 서브 사인) + 공기 질감(핑크 노이즈 밴드패스)
-  function buildDeep() {
-    const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 160; lp.Q.value = 1.3;
-    const droneGain = ctx.createGain(); droneGain.gain.value = 0; droneGain.connect(bus);
-    lp.connect(droneGain);
-
-    const droneA = ctx.createOscillator(); droneA.type = 'sawtooth'; droneA.frequency.value = 34;
-    const droneB = ctx.createOscillator(); droneB.type = 'sawtooth'; droneB.frequency.value = 51; droneB.detune.value = 6;
-    const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = 34;
-    const gA = ctx.createGain(); gA.gain.value = 0.42;
-    const gB = ctx.createGain(); gB.gain.value = 0.28;
-    const gS = ctx.createGain(); gS.gain.value = 0.5;
-    droneA.connect(gA); gA.connect(lp);
-    droneB.connect(gB); gB.connect(lp);
-    sub.connect(gS); gS.connect(droneGain);
-    droneA.start(); droneB.start(); sub.start();
-
-    const airBP = ctx.createBiquadFilter(); airBP.type = 'bandpass'; airBP.frequency.value = 700; airBP.Q.value = 0.55;
-    const airGain = ctx.createGain(); airGain.gain.value = 0;
-    noiseSource(pinkBuf).connect(airBP); airBP.connect(airGain); airGain.connect(bus);
-
-    deep = { bus, lp, droneGain, droneA, droneB, sub, airBP, airGain };
   }
 
   function initAudio() {
@@ -467,7 +603,6 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { ctx = null; return false; }
 
     whiteBuf = createNoiseBuffer('white', 2);
-    pinkBuf = createNoiseBuffer('pink', 3);
     brownBuf = createNoiseBuffer('brown', 3);
     burstBuf = createNoiseBuffer('white', 1.6);
 
@@ -480,94 +615,106 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     timeData = new Float32Array(analyser.fftSize);
 
     bovBus = ctx.createGain(); bovBus.gain.value = 1;
-
     master.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
     bovBus.connect(master);
 
-    buildFuture(); buildTurbo(); buildDeep();
+    buildGlide(); buildFuture(); buildTurbo();
     boostPrev = state.boost;
-    bovArmed = state.boost >= 0.45;
+    bovArmed = state.boost >= 0.4;
     return true;
   }
 
   function applyAudio() {
     if (!ctx) return;
+    const p = prof();
     const t = ctx.currentTime;
     const st = (param, value) => param.setTargetAtTime(value, t, SMOOTH);
 
-    const rr = clamp((state.rpm - 700) / (6500 - 700), 0, 1);
-    const ln = clamp(state.load / 100, 0, 1);
-    const bN = clamp(state.boost / 1.5, 0, 1);
-    const gate = state.idleMute ? smooth(850, 1050, state.rpm) : 1;
+    // 실주행 구간 정규화 (디젤 터보는 700~2,200rpm에 100% 매핑!)
+    const rr = clamp((state.rpm - p.rpmMin) / (p.rpmMax - p.rpmMin), 0, 1);
+    const lnRaw = clamp(state.load / 100, 0, 1);
+    // 항속(20~40%)은 조용하고 부드럽게, 가속(75~95%)에서 확 열리는 커브
+    const ln = smooth(0.18, 0.92, lnRaw);
+    const bEff = p.boostEnabled ? state.boost : lnRaw * 0.75;
+    const bN = clamp(bEff / 1.0, 0, 1.15);
+    const gate = state.idleMute ? smooth(p.idle, p.idle + 200, state.rpm) : 1;
     gateNow = gate;
 
-    st(master.gain, state.power ? Math.pow(state.volume, 1.4) * 0.9 : 0);
+    st(master.gain, state.power ? Math.pow(state.volume, 1.4) * 0.92 : 0);
 
-    // 1) Future Synth — RPM→피치, LOAD→로우패스 열림 + 새추레이션 드라이브
-    const f0 = 50 * Math.pow(2, rr * 2.1);
+    // 1) Electric Glide — Shepard Tone 4옥타브 + 따뜻한 모터 바디
+    const phaseBase = rr * 2.2; // 실주행 풀레인지에서 2.2옥타브 부드럽게 순환
+    const center = 1.65;
+    const sigma = 1.12;
+    for (let k = 0; k < glide.layers.length; k++) {
+      const pos = ((phaseBase + k) % 4);
+      const freq = 58 * Math.pow(2, pos);
+      const bell = Math.exp(-Math.pow((pos - center) / sigma, 2));
+      st(glide.layers[k].osc.frequency, freq);
+      st(glide.layers[k].g.gain, bell * (0.16 + 0.16 * ln));
+    }
+    st(glide.lp.frequency, 420 + 1350 * ln + 380 * rr); // max ~2.15kHz (치과 드릴 노이즈 차단!)
+    const bf = 52 * Math.pow(2, rr * 1.15);
+    st(glide.bodyOsc.frequency, bf * 1.5);
+    st(glide.bodySub.frequency, bf);
+    st(glide.bodyLP.frequency, 150 + 520 * ln + 160 * rr);
+    st(glide.bodyGain.gain, 0.10 + 0.42 * ln + 0.12 * rr);
+    st(glide.out.gain, gate * (0.18 + 0.45 * rr + 0.36 * ln));
+    st(glide.bus.gain, state.preset === 'glide' ? 1 : 0);
+
+    // 2) Future Synth — 실주행 RPM→피치, LOAD→로우패스
+    const f0 = 52 * Math.pow(2, rr * 1.85);
     for (const v of fut.voices) st(v.osc.frequency, f0 * v.ratio);
-    st(fut.lp.frequency, 170 * Math.pow(22, ln) * (0.65 + 0.55 * rr));
-    st(fut.lp.Q, 1.0 + 1.6 * ln);
-    st(fut.drive.gain, 1.0 + 1.5 * ln);
-    st(fut.out.gain, gate * (0.12 + 0.52 * Math.pow(rr, 0.75) + 0.20 * ln));
+    st(fut.lp.frequency, 180 * Math.pow(20, ln) * (0.7 + 0.5 * rr));
+    st(fut.lp.Q, 1.0 + 1.5 * ln);
+    st(fut.drive.gain, 1.0 + 1.3 * ln);
+    st(fut.out.gain, gate * (0.14 + 0.48 * Math.pow(rr, 0.78) + 0.24 * ln));
     st(fut.bus.gain, state.preset === 'future' ? 1 : 0);
 
-    // 2) Turbo & BOV — BOOST 상승→터빈 휘슬 상승, 급하강은 detectBoostDrop()이 BOV로
-    const bP = Math.pow(bN, 1.35);
-    st(tur.bp.frequency, 820 + 2300 * rr + 3300 * bN);
-    st(tur.bp.Q, 1.2 + 3.2 * bN);
-    st(tur.whineNoise.gain, gate * (0.3 + 0.85 * rr + 3.0 * bP));
-    const wf = 1050 + 2100 * rr + 2100 * bN;
+    // 3) Turbo & BOV — 0.35 bar부터 휘슬 시작, 0.85~1.0 bar 완충
+    const bWhistle = smooth(0.25, 1.0, bN);
+    st(tur.bp.frequency, 900 + 1900 * rr + 2800 * bWhistle);
+    st(tur.bp.Q, 1.3 + 3.0 * bWhistle);
+    st(tur.whineNoise.gain, gate * (0.15 + 0.65 * rr + 2.6 * Math.pow(bWhistle, 1.3)));
+    const wf = 1050 + 1850 * rr + 1900 * bWhistle;
     for (const o of tur.whistles) st(o.frequency, wf);
-    st(tur.sineGain.gain, gate * (0.025 + 0.13 * bP + 0.04 * rr));
-    st(tur.engLP.frequency, 220 + 520 * rr);
-    st(tur.engGain.gain, gate * (0.12 + 0.42 * rr));
+    st(tur.sineGain.gain, gate * (0.015 + 0.14 * Math.pow(bWhistle, 1.25) + 0.03 * rr));
+    st(tur.engLP.frequency, 190 + 460 * rr + 140 * ln);
+    st(tur.engGain.gain, gate * (0.10 + 0.36 * rr + 0.14 * ln));
     st(tur.bus.gain, state.preset === 'turbo' ? 1 : 0);
-
-    // 3) Deep Turbine — 낮은 드론 + 공기 질감
-    const df = 34 * Math.pow(2, rr * 1.25);
-    st(deep.droneA.frequency, df);
-    st(deep.droneB.frequency, df * 1.5);
-    st(deep.sub.frequency, df);
-    st(deep.lp.frequency, 110 + 260 * rr + 70 * ln);
-    st(deep.droneGain.gain, gate * (0.24 + 0.50 * rr + 0.10 * ln));
-    st(deep.airBP.frequency, 520 + 650 * rr + 180 * ln);
-    st(deep.airGain.gain, gate * (0.14 + 0.46 * rr + 0.16 * ln));
-    st(deep.bus.gain, state.preset === 'deep' ? 1 : 0);
   }
 
-  /* ---- BOV 원샷: "치이이익—" ---- */
-  let boostPrev = -0.3, bovArmed = false, lastBovAt = 0, bovFlashTimer = 0;
+  /* ---- BOV 원샷 ---- */
+  let boostPrev = 0, bovArmed = false, lastBovAt = 0, bovFlashTimer = 0;
 
   function fireBOV(strength) {
     if (!ctx || ctx.state !== 'running' || !burstBuf) return false;
-    const s = clamp(typeof strength === 'number' ? strength : 1, 0.55, 1.25);
+    const s = clamp(typeof strength === 'number' ? strength : 1, 0.55, 1.2);
     const now = ctx.currentTime;
 
     const src = ctx.createBufferSource(); src.buffer = burstBuf;
     const offset = Math.random() * (burstBuf.duration - 1.1);
 
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.4;
-    bp.frequency.setValueAtTime(5400 + 900 * s, now);
-    bp.frequency.exponentialRampToValueAtTime(1700, now + 0.5);
+    bp.frequency.setValueAtTime(5200 + 800 * s, now);
+    bp.frequency.exponentialRampToValueAtTime(1650, now + 0.48);
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 650; hp.Q.value = 0.5;
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.exponentialRampToValueAtTime(1.9 * s, now + 0.012);
-    env.gain.exponentialRampToValueAtTime(0.85 * s, now + 0.09);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.86);
+    env.gain.exponentialRampToValueAtTime(1.85 * s, now + 0.012);
+    env.gain.exponentialRampToValueAtTime(0.8 * s, now + 0.09);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.82);
 
-    // "치이이익" 플러터 — 초당 30여 회 진폭 변조
     const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 27 + Math.random() * 8;
     const lfoGain = ctx.createGain();
     lfoGain.gain.setValueAtTime(0.22 * s, now);
-    lfoGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+    lfoGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
     lfo.connect(lfoGain); lfoGain.connect(env.gain);
 
     src.connect(bp); bp.connect(hp); hp.connect(env); env.connect(bovBus);
-    src.start(now, offset, 1.0); lfo.start(now);
-    src.stop(now + 0.95); lfo.stop(now + 0.95);
+    src.start(now, offset, 0.95); lfo.start(now);
+    src.stop(now + 0.92); lfo.stop(now + 0.92);
     src.onended = () => {
       try { src.disconnect(); bp.disconnect(); hp.disconnect(); env.disconnect(); lfoGain.disconnect(); } catch (_) {}
     };
@@ -580,14 +727,15 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   }
 
   function detectBoostDrop(dt) {
+    if (!prof().boostEnabled) { boostPrev = state.boost; return; }
     const b = state.boost;
     const delta = b - boostPrev;
     const rate = dt > 0 ? delta / dt : 0;
     const now = performance.now();
-    if (state.power && state.preset === 'turbo' && bovArmed && boostPrev >= 0.4 && delta <= -0.16 && rate <= -1.6 && now - lastBovAt > 420) {
-      fireBOV(0.7 + boostPrev * 0.3);
+    if (state.power && state.preset === 'turbo' && bovArmed && boostPrev >= 0.4 && delta <= -0.14 && rate <= -1.2 && now - lastBovAt > 420) {
+      fireBOV(0.7 + boostPrev * 0.35);
     }
-    if (b >= 0.45) bovArmed = true;
+    if (b >= 0.42) bovArmed = true;
     boostPrev = b;
   }
 
@@ -602,8 +750,8 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     if (!ctx && !initAudio()) { updatePowerUI(); return false; }
     state.power = true;
     boostPrev = state.boost;
-    bovArmed = state.boost >= 0.45;
-    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { console.warn('AudioContext resume failed', e); }
+    bovArmed = state.boost >= 0.4;
+    try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) { console.warn(e); }
     if (ctx.state === 'running') applyAudio();
     updatePowerUI();
     return true;
@@ -626,8 +774,8 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     el.powerState.textContent = state.power ? 'ON' : 'OFF';
   }
 
-  /* ================= 풀악셀 → 확 떼기 시퀀스 ================= */
-  const RUN_LABEL = '풀악셀 → 확 떼기 (BOV 테스트)';
+  /* ================= 실주행 가속 → 확 떼기 ================= */
+  const RUN_LABEL = '실주행 가속 → 확 떼기';
   let autoRun = null;
 
   function startFullThrottle() {
@@ -645,26 +793,27 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   }
 
   function updateAuto(ts) {
+    const p = prof();
     const e = (ts - autoRun.t0) / 1000;
     const from = autoRun.from;
-    if (e < 1.6) {
-      const k = smooth(0, 1, e / 1.6);
-      setSim(lerp(from.rpm, 5800, k), lerp(from.load, 100, k), lerp(from.boost, 1.35, k));
-    } else if (e < 1.74) {
+    if (e < 1.8) {
+      const k = smooth(0, 1, e / 1.8);
+      setSim(lerp(from.rpm, p.peakRpm, k), lerp(from.load, p.peakLoad, k), lerp(from.boost, p.peakBoost, k));
+    } else if (e < 1.98) {
       if (!autoRun.released) {
         autoRun.released = true;
-        fireBOV(1.1);
+        if (p.boostEnabled && state.preset === 'turbo') fireBOV(1.0);
         el.fullThrottle.classList.remove('running');
         el.fullThrottle.classList.add('release');
-        el.fullThrottle.textContent = 'BOV 방출!';
+        el.fullThrottle.textContent = (p.boostEnabled && state.preset === 'turbo') ? 'BOV 방출!' : '회생 감속 중…';
       }
-      const kd = Math.pow(clamp((e - 1.6) / 0.14, 0, 1), 0.5);
-      setSim(lerp(5800, 2300, kd), lerp(100, 0, kd), lerp(1.35, -0.45, kd));
-    } else if (e < 3.1) {
-      const k = 1 - Math.pow(1 - clamp((e - 1.74) / 1.36, 0, 1), 2);
-      setSim(lerp(2300, 850, k), 0, lerp(-0.45, -0.3, k));
+      const kd = Math.pow(clamp((e - 1.8) / 0.18, 0, 1), 0.55);
+      setSim(lerp(p.peakRpm, p.decelRpm, kd), lerp(p.peakLoad, 15, kd), lerp(p.peakBoost, p.boostMin * 0.5, kd));
+    } else if (e < 3.4) {
+      const k = 1 - Math.pow(1 - clamp((e - 1.98) / 1.42, 0, 1), 2);
+      setSim(lerp(p.decelRpm, p.idle, k), lerp(15, 20, k), lerp(p.boostMin * 0.5, 0, k));
     } else {
-      setSim(850, 0, -0.3);
+      setSim(p.idle, 20, 0);
       finishAuto();
     }
   }
@@ -676,16 +825,14 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     el.fullThrottle.textContent = RUN_LABEL;
   }
 
-  function cancelAuto() {
-    if (!autoRun) return;
-    finishAuto();
-  }
+  function cancelAuto() { if (autoRun) finishAuto(); }
 
   /* ================= 컨트롤 / UI ================= */
   function setSim(rpm, load, boost) {
-    state.rpm = clamp(Math.round(rpm / 10) * 10, 700, 6500);
+    const p = prof();
+    state.rpm = clamp(Math.round(rpm / 10) * 10, p.rpmMin, p.rpmMax);
     state.load = Math.round(clamp(load, 0, 100));
-    state.boost = Math.round(clamp(boost, -0.5, 1.5) * 20) / 20;
+    state.boost = Math.round(clamp(boost, p.boostMin, p.boostMax) * 50) / 50;
     el.rpm.value = state.rpm;
     el.load.value = state.load;
     el.boost.value = state.boost;
@@ -704,16 +851,35 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   function updateReadouts() {
     el.rpmValue.textContent = fmtInt(state.rpm) + ' rpm';
     el.loadValue.textContent = Math.round(state.load) + '%';
-    el.boostValue.textContent = fmtBoost(state.boost);
+    el.boostValue.textContent = prof().boostEnabled ? fmtBoost(state.boost) : 'N/A (NA)';
     el.volumeValue.textContent = Math.round(+el.volume.value) + '%';
     syncFill(el.rpm); syncFill(el.load); syncFill(el.boost); syncFill(el.volume);
   }
 
-  function readControls() {
-    state.volume = clamp(+el.volume.value / 100, 0, 1);
-    state.rpm = +el.rpm.value;
-    state.load = +el.load.value;
-    state.boost = +el.boost.value;
+  function applyProfileUI() {
+    const p = prof();
+    el.rpm.min = p.rpmMin; el.rpm.max = p.rpmMax;
+    el.rpmMin.textContent = fmtInt(p.rpmMin);
+    el.rpmMax.textContent = fmtInt(p.rpmMax);
+    el.boost.min = p.boostMin; el.boost.max = p.boostMax;
+    el.boostMin.textContent = (p.boostMin > 0 ? '+' : '') + p.boostMin.toFixed(1) + ' bar';
+    el.boostMax.textContent = '+' + p.boostMax.toFixed(1) + ' bar';
+    el.boost.disabled = !p.boostEnabled;
+    el.boostCtl.classList.toggle('is-disabled', !p.boostEnabled);
+    el.manualBov.disabled = !p.boostEnabled;
+    el.profileFoot.innerHTML = 'PROFILE <b>' + p.label + '</b>';
+    setSim(clamp(state.rpm, p.rpmMin, p.rpmMax), state.load, p.boostEnabled ? clamp(state.boost, p.boostMin, p.boostMax) : 0);
+  }
+
+  function selectProfile(id) {
+    if (!PROFILES[id] || state.profile === id) return;
+    cancelAuto();
+    state.profile = id;
+    document.querySelectorAll('[data-profile]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.profile === id));
+    });
+    applyProfileUI();
+    if (ctx && ctx.state === 'running') applyAudio();
   }
 
   function selectPreset(id) {
@@ -733,9 +899,8 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
   function updateStatus() {
     const supported = !!(window.AudioContext || window.webkitAudioContext);
     let text = 'STANDBY', cls = 'status';
-    if (!supported) {
-      text = 'AUDIO UNSUPPORTED'; cls = 'status pending';
-    } else if (state.power) {
+    if (!supported) { text = 'AUDIO UNSUPPORTED'; cls = 'status pending'; }
+    else if (state.power) {
       if (!ctx || ctx.state !== 'running') { text = 'RESUMING…'; cls = 'status pending'; }
       else if (gateNow < 0.05) { text = 'IDLE MUTE'; cls = 'status pending'; }
       else { text = 'PLAYING'; cls = 'status live'; }
@@ -778,21 +943,21 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     const g = scopeCtx;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, w, h);
-    g.fillStyle = '#0f0c0a';
+    g.fillStyle = '#07090E';
     g.fillRect(0, 0, w, h);
     g.lineWidth = Math.max(1, dpr);
-    g.strokeStyle = 'rgba(216,181,140,0.10)';
+    g.strokeStyle = 'rgba(255,255,255,0.06)';
     g.beginPath();
     for (let i = 1; i < 4; i++) { const y = Math.round(h * i / 4) + 0.5; g.moveTo(0, y); g.lineTo(w, y); }
     g.stroke();
-    g.strokeStyle = 'rgba(216,181,140,0.18)';
+    g.strokeStyle = 'rgba(77,163,255,0.16)';
     g.beginPath(); const mid = Math.round(h / 2) + 0.5; g.moveTo(0, mid); g.lineTo(w, mid); g.stroke();
 
     g.beginPath();
     if (timeData && rms > 0.00001) {
       const n = timeData.length;
       const step = Math.max(1, Math.floor(n / Math.max(1, w)));
-      const amp = h * 0.46 * 2.6;
+      const amp = h * 0.46 * 2.5;
       let started = false;
       for (let i = 0; i < n; i += step) {
         const x = (i / (n - 1)) * w;
@@ -803,14 +968,14 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
       g.moveTo(0, h / 2);
       g.lineTo(w, h / 2);
     }
-    g.strokeStyle = '#9ac7a3';
-    g.lineWidth = 1.6 * dpr;
+    g.strokeStyle = '#4DA3FF';
+    g.lineWidth = 1.7 * dpr;
     g.lineJoin = 'round';
     g.lineCap = 'round';
     g.stroke();
   }
 
-  /* ================= 메인 루프 ================= */
+  /* ================= 루프 ================= */
   let lastFrameT = 0, lastAudioT = 0, lastStatusT = 0;
 
   function frame(ts) {
@@ -832,32 +997,27 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     }
 
     drawScope(dt);
-
-    if (ts - lastStatusT > 180) {
-      lastStatusT = ts;
-      updateStatus();
-    }
+    if (ts - lastStatusT > 180) { lastStatusT = ts; updateStatus(); }
   }
 
   /* ================= 이벤트 ================= */
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => selectPreset(btn.dataset.preset));
   });
-
+  document.querySelectorAll('[data-profile]').forEach((btn) => {
+    btn.addEventListener('click', () => selectProfile(btn.dataset.profile));
+  });
   el.powerBtn.addEventListener('click', () => { if (state.power) powerOff(); else powerOn(); });
-
   el.volume.addEventListener('input', () => {
     state.volume = clamp(+el.volume.value / 100, 0, 1);
     updateReadouts();
     if (ctx && ctx.state === 'running') {
-      master.gain.setTargetAtTime(state.power ? Math.pow(state.volume, 1.4) * 0.9 : 0, ctx.currentTime, SMOOTH);
+      master.gain.setTargetAtTime(state.power ? Math.pow(state.volume, 1.4) * 0.92 : 0, ctx.currentTime, SMOOTH);
     }
   });
-
   el.rpm.addEventListener('input', () => { cancelAuto(); state.rpm = +el.rpm.value; updateReadouts(); });
   el.load.addEventListener('input', () => { cancelAuto(); state.load = +el.load.value; updateReadouts(); });
   el.boost.addEventListener('input', () => { cancelAuto(); state.boost = +el.boost.value; updateReadouts(); });
-
   el.idleToggle.addEventListener('click', () => {
     state.idleMute = !state.idleMute;
     el.idleToggle.classList.toggle('on', state.idleMute);
@@ -865,21 +1025,17 @@ input[type=range]:focus-visible{outline:2px solid #d5c6b2;outline-offset:4px;bor
     if (ctx && ctx.state === 'running') applyAudio();
     updateStatus();
   });
-
   el.fullThrottle.addEventListener('click', startFullThrottle);
-
   el.manualBov.addEventListener('click', async () => {
+    if (!prof().boostEnabled) return;
     if (!state.power) await powerOn();
     else if (ctx && ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
     fireBOV(0.95);
   });
 
   /* ================= 초기화 ================= */
-  readControls();
-  el.idleToggle.classList.toggle('on', state.idleMute);
-  el.idleToggle.setAttribute('aria-checked', String(state.idleMute));
+  applyProfileUI();
   el.presetDesc.textContent = PRESETS[state.preset].desc;
-  updateReadouts();
   updatePowerUI();
   requestAnimationFrame(frame);
 })();
